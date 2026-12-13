@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Henley Diagram MVP</title>
-  <link rel="stylesheet" href="style.css?v=0.4.1" />
+  <link rel="stylesheet" href="style.css?v=0.5" />
 </head>
 <body>
   <header class="topbar">
     <div>
       <h1>Henley Diagram</h1>
-      <p class="subtitle">Energy-normalized commodity price diagram · Based on the work of John Henley</p>
+      <p class="subtitle">Energy-normalized net acquisition cost · Based on the work of John Henley</p>
     </div>
     <label class="theme-control">Appearance <select id="themeSelect"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
     <div class="meta-pill">Basis: <span id="basisLabel">HHV</span></div>
@@ -79,6 +79,7 @@
           <label>Diagram view <select id="viewSelect"><option value="market">Latest public benchmarks</option><option value="all">All materials (historical + scenarios)</option><option value="historical">Historical reconstruction</option><option value="thermal">Thermochemical feedstocks</option></select></label>
           <label>Energy basis <select id="basisSelect"><option value="HHV" selected>Reference HHV</option><option value="LHV">Reference LHV (some estimates)</option><option value="legacy">Original chart factors</option></select></label>
           <button id="jumpWaste" class="secondary">Waste controls</button>
+          <button id="jumpFeed" class="secondary">Feedstock model</button>
           <div id="marketStatus" class="small muted" role="status">Historical prices + illustrative waste scenarios · scroll horizontally</div>
           <button id="refreshMarket" class="secondary" hidden>Refresh benchmarks</button>
           <div class="legend">
@@ -111,6 +112,31 @@
         <p class="small muted">Waste: narrow band = heating value only; wide band = combined price and heating value. Native rulers use nominal heating value.</p>
       </div>
 
+      <section class="card feed-card" id="feedstockPanel">
+        <h2>Feedstock composition &amp; value · v0.5</h2>
+        <p class="small muted">One US short ton of incoming material. Illustrative editable inputs, not measured plant or commercial data. This model is separate from the Henley acquisition-price diagram.</p>
+        <label>Composition scenario <select id="feedMaterial"><option value="msw">MSW</option><option value="rdf">RDF</option></select></label>
+        <details class="chart-options" open>
+          <summary>1. Composition and material properties</summary>
+          <p class="small muted">Enter mass % of received feed. Water is a separate row; every other row is dry mass. Fuel HHV and ultimate analysis include dry ash. Metal rows represent metal inventory, not gross contaminated scrap. Minerals and metals have zero assigned combustion HHV here; oxidation heat is not modeled.</p>
+          <div id="feedRows"></div><p id="feedMass" role="status"></p><p id="feedError" class="small" role="alert"></p>
+          <div class="button-row"><button id="feedNormalize" class="secondary">Normalize to 100%</button><button id="feedReset" class="secondary">Reset selected scenario</button></div>
+          <p class="small muted">Starting fuel properties are rounded screening assumptions informed by <a href="https://www.mdpi.com/1996-1073/17/18/4704">published waste-property ranges</a> and <a href="https://doi.org/10.1007/s00897020547a">typical ultimate analyses</a>; composition shares, metal recoveries and prices are hypothetical. Blank elemental values are unknown. Mineral notes retain chemistry information but do not predict slag.</p>
+        </details>
+        <div class="feed-output" id="feedResults" aria-live="polite"></div>
+        <button id="feedApply">Apply composition to selected waste ruler</button>
+        <p class="small muted">Transfers nominal HHV, moisture and hydrogen; scales existing HHV low/high bounds proportionally to retain relative uncertainty. Does not change gate prices or credit coproducts in the Henley diagram.</p>
+        <p id="feedMessage" class="small" role="status"></p>
+        <details class="chart-options" open>
+          <summary>2. Mass-based feedstock economics</summary>
+          <p id="feedGate" class="small muted"></p>
+          <p class="small muted">Recovery and sale prices for each metal are in its composition row. Product energy efficiency and price use the same selected HHV or LHV basis. Slag and other residue yields are independent assumptions (can include externally added mass); net prices include product-specific handling/transport/disposal. Avoid double counting these costs. Other costs are incremental per ton of incoming feed.</p>
+          <div class="feed-grid" id="feedEconFields"></div>
+          <div class="feed-output" id="feedEconResults" aria-live="polite"></div>
+          <p class="small muted">Screening contribution margin, not plant profit: no capital, fixed costs, closed mass/energy balance, slag chemistry, metal partitioning, throughput constraints or reaction heat prediction. Enter auxiliary costs explicitly. Break-even gate price is the signed acquisition price giving zero contribution at fixed other assumptions.</p>
+        </details>
+        <button class="secondary" id="feedDownload">Download composition &amp; economics JSON</button>
+      </section>
       <div class="card">
         <h2>Commodity properties &amp; provenance</h2><p id="marketDisclaimer" class="small muted" hidden>Benchmarks have different market stages and dates. Retail prices include taxes; spot feedstock prices do not represent delivered contracts. Unavailable current prices are not substituted with historical data. Waste scenarios are not market quotations.</p><p class="small muted">Compare original ruler factors, reference HHV and LHV. Estimated values are labeled. <a href="properties.json" download>Download property database</a>.</p>
         <div id="commodityDetails" class="detail-grid"></div>
@@ -118,10 +144,12 @@
     </section>
   </main>
 
-  <script src="data.js?v=0.4.1"></script>
-  <script src="properties.js?v=0.4.1"></script>
-  <script src="market.js?v=0.4.1"></script>
-  <script src="plot.js?v=0.4.1"></script>
-  <script src="app.js?v=0.4.1"></script>
+  <script src="data.js?v=0.5"></script>
+  <script src="properties.js?v=0.5"></script>
+  <script src="market.js?v=0.5"></script>
+  <script src="plot.js?v=0.5"></script>
+  <script src="feedstock.js?v=0.5"></script>
+  <script src="feedstock-ui.js?v=0.5"></script>
+  <script src="app.js?v=0.5"></script>
 </body>
 </html>

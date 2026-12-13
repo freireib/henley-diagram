@@ -6,6 +6,7 @@
   const fixedAxis = document.getElementById('fixedAxis');
   const storageKey = 'henley-waste-v02';
   let view = 'market';
+  let feedUI=null;
   const plot=window.HENLEY_PLOT;
   const prefsKey='henley-chart-options-v1';
   let prefs={columns:{},axes:{}};
@@ -348,6 +349,7 @@
 
     renderDetails();
     renderMswSummary();
+    if(feedUI)feedUI.refresh();
   }
 
   function renderDetails() {
@@ -436,6 +438,19 @@
     }
 
     loadValues(msw);
+    document.getElementById('jumpFeed').addEventListener('click',()=>document.getElementById('feedstockPanel').scrollIntoView({behavior:'smooth'}));
+    feedUI=window.HENLEY_FEED_UI.mount({
+      gate:id=>data.commodities.find(c=>c.id===id).band.price_native_nominal,
+      apply:(id,c)=>{
+        const target=data.commodities.find(x=>x.id===id),old=target.band,scale=c.hhv/old.mmbtu_per_unit_nominal;
+        const next={...old,mmbtu_per_unit_nominal:c.hhv,mmbtu_per_unit_low:old.mmbtu_per_unit_low*scale,mmbtu_per_unit_high:old.mmbtu_per_unit_high*scale,moisture_wet:c.water,hydrogen_dry:c.hDry};
+        if(!valid(next))return 'Not applied: composition is outside the current ruler validation limits. Economics remains available.';
+        setBand(target,next);document.getElementById('wasteSelect').value=id;msw=target;loadValues(target);saveLocal();setBasis(basis);
+        if(view==='historical'){view='all';document.getElementById('viewSelect').value=view;setBasis('HHV');}
+        const nextSelected=selected();nextSelected.add(id);prefs.columns[view]=[...nextSelected];savePrefs();render();syncAxisControls();
+        return 'Applied to '+id.toUpperCase()+': HHV '+c.hhv.toFixed(3)+' MMBtu/short ton. Gate price unchanged; relative HHV bounds retained.';
+      }
+    });
 
     document.getElementById('applyMswBtn').addEventListener('click', () => {
       const next = {};
@@ -470,7 +485,7 @@
     });
 
     document.getElementById('downloadJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({...data,property_database_version:properties.version,display_basis:basis,display_view:view,selected_commodity_ids:[...selected()],axis_limits:{min:data.meta.y_min,max:data.meta.y_max,mode:manualAxis()?'manual':'auto'},market_snapshot:market,active_energy_by_commodity:Object.fromEntries(data.commodities.map(c=>[c.id,energy(c)]))}, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({...data,property_database_version:properties.version,feedstock_scenarios:feedUI?feedUI.export():null,display_basis:basis,display_view:view,selected_commodity_ids:[...selected()],axis_limits:{min:data.meta.y_min,max:data.meta.y_max,mode:manualAxis()?'manual':'auto'},market_snapshot:market,active_energy_by_commodity:Object.fromEntries(data.commodities.map(c=>[c.id,energy(c)]))}, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

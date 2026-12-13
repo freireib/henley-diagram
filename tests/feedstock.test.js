@@ -1,0 +1,5 @@
+const assert=require('node:assert/strict');const m=require('../feedstock.js');
+for(const id of ['msw','rdf']){const s=m.initial(id),c=m.calculate(s.rows);assert(c.ok);assert(c.hhv>c.lhv&&c.lhv>0);assert(Math.abs(c.total-100)<1e-9);assert(c.recovered<=c.metalInventory);const e=m.economics(c,s.econ,-60);assert(e.ok);assert(Math.abs(e.margin-e.lines.reduce((a,b)=>a+b.value,0))<1e-9);assert.equal(e.perHour,e.margin*s.econ.throughput);assert(Math.abs(m.economics(c,s.econ,e.breakEvenGate).margin)<1e-9);}
+const s=m.initial('msw');s.rows[0].mass+=1;assert(!m.calculate(s.rows).ok);const z=m.initial('msw');z.rows.forEach(r=>r.mass=r.id==='ferrous'?100:0);const c=m.calculate(z.rows);assert(c.ok&&c.hhv===0&&c.lhv===0);const e=m.economics(c,z.econ,-60);assert(e.ok&&e.energyOut===0&&c.recovered===.8);
+const wet=m.initial('msw');wet.rows.forEach(r=>r.mass=r.id==='water'?100:0);const w=m.calculate(wet.rows);assert(w.ok&&w.lhv<0);assert(m.economics(w,{...wet.econ,basis:'LHV'},-60).energyOut===0);
+console.log('Feedstock tests passed');
