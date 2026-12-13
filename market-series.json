@@ -1,0 +1,42 @@
+[
+  {
+    "id": "natural_gas",
+    "series": "DHHNGSP",
+    "name": "Henry Hub spot",
+    "source": "EIA via FRED",
+    "frequency": "daily",
+    "unit": "$/MMBtu (gross quotation)",
+    "multiplier": 1,
+    "max_age_days": 14
+  },
+  {
+    "id": "crude_oil",
+    "series": "DCOILWTICO",
+    "name": "WTI Cushing spot",
+    "source": "EIA via FRED",
+    "frequency": "daily",
+    "unit": "$/bbl",
+    "multiplier": 1,
+    "max_age_days": 14
+  },
+  {
+    "id": "gasoline",
+    "series": "GASREGW",
+    "name": "US regular retail, taxes included",
+    "source": "EIA via FRED",
+    "frequency": "weekly",
+    "unit": "$/gal",
+    "multiplier": 1,
+    "max_age_days": 21
+  },
+  {
+    "id": "electricity",
+    "series": "APU000072610",
+    "name": "US urban household retail, taxes included",
+    "source": "BLS via FRED",
+    "frequency": "monthly",
+    "unit": "¢/kWh",
+    "multiplier": 100,
+    "max_age_days": 75
+  }
+]

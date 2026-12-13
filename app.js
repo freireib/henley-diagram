@@ -5,7 +5,33 @@
   const svg = document.getElementById('chartSvg');
   const fixedAxis = document.getElementById('fixedAxis');
   const storageKey = 'henley-waste-v02';
-  let view = 'all';
+  let view = 'market';
+  const marketAPI=window.HENLEY_MARKET;
+  let market=marketAPI.seed, marketState='Bundled verified snapshot';
+  const themeSelect=document.getElementById('themeSelect');
+  const themeMedia=window.matchMedia('(prefers-color-scheme: dark)');
+  let themeChoice='system';
+  try{const t=localStorage.getItem('henley-theme');if(['system','light','dark'].includes(t))themeChoice=t}catch(e){}
+  function theme(){document.documentElement.dataset.theme=themeChoice==='system'?(themeMedia.matches?'dark':'light'):themeChoice;themeSelect.value=themeChoice;}
+  theme();
+  function marketMarkers(c){
+    if(c.band)return c.markers;
+    if(view!=='market')return c.markers;
+    const r=market.records[c.id];
+    return r?[{label:marketAPI.stale(r)?'Old':'US',native_price:r.price,color:'#67b7db'}]:[];
+  }
+  async function refreshMarket(){
+    marketState='Checking public benchmark snapshot…';render();
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);
+    try{
+      const response=await fetch('https://raw.githubusercontent.com/freireib/henley-diagram/main/market.json',{cache:'no-store',signal:controller.signal});
+      if(!response.ok)throw Error('HTTP '+response.status);
+      const next=await response.json();
+      if(!marketAPI.validate(next))throw Error('Invalid market snapshot');
+      market=marketAPI.merge(next);marketState='Repository snapshot';
+    }catch(e){marketState='Refresh unavailable; showing last loaded snapshot';}
+    finally{clearTimeout(timer);render();}
+  }
   let basis = 'HHV';
   const properties=window.HENLEY_PROPERTIES;
   const energy=c=>properties.activeEnergy(c,basis);
@@ -21,6 +47,7 @@
   }
   const waste = () => data.commodities.find(c=>c.id===document.getElementById('wasteSelect').value);
   function shown() {
+    if(view==='market') return data.commodities.map(c=>({...c,markers:marketMarkers(c)}));
     if(view==='historical') return data.commodities.filter(c=>c.group!=='waste');
     if(view==='thermal') return data.commodities.filter(c=>['natural_gas','coal','crude_oil','biomass','electricity','msw','rdf'].includes(c.id));
     return data.commodities;
@@ -55,7 +82,7 @@
   const basisLabel = document.getElementById('basisLabel');
   const mswSummary = document.getElementById('mswSummary');
 
-  const groupFill = {
+  let groupFill = {
     fossil: getCssVar('--fossil'),
     biomass: getCssVar('--biomass'),
     corn: getCssVar('--corn'),
@@ -122,6 +149,11 @@
   }
 
   function render() {
+    groupFill=Object.fromEntries(['fossil','biomass','corn','electricity','waste'].map(k=>[k,getCssVar('--'+k)]));
+    const isMarket=view==='market';
+    document.getElementById('refreshMarket').hidden=!isMarket;
+    document.getElementById('marketDisclaimer').hidden=!isMarket;
+    document.getElementById('marketStatus').textContent=isMarket?marketState+' · checked '+market.checked_at+' · observation dates in details. Waste values illustrative.':'Historical prices + illustrative waste scenarios · scroll horizontally';
     basisLabel.textContent = basis==='legacy'?'Original factors (waste HHV)':basis+(basis==='LHV'?' · estimates included':' · reference');
     data.meta.basis=basis;
     notesList.innerHTML = '';
@@ -146,7 +178,7 @@
 
     const y = yScaleFactory(data.meta, TOP, PLOT_H);
 
-    const bg = makeSvg('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' });
+    const bg = makeSvg('rect', { x: 0, y: 0, width: W, height: H, fill: getCssVar('--panel') });
     svg.appendChild(bg);
 
     // backgrounds per commodity
@@ -157,8 +189,8 @@
         y: TOP,
         width: W_COL,
         height: PLOT_H,
-        fill: groupFill[c.group] || '#efefef',
-        stroke: '#d8dde6',
+        fill: groupFill[c.group] || getCssVar('--fossil'),
+        stroke: getCssVar('--chart-border'),
         'stroke-width': 1
       });
       svg.appendChild(rect);
@@ -173,7 +205,7 @@
         x2: W - W_RIGHT + 4,
         y1: yy,
         y2: yy,
-        stroke: isMajor ? '#d4d9e1' : '#edf0f4',
+        stroke: isMajor ? getCssVar('--chart-major') : getCssVar('--chart-minor'),
         'stroke-width': isMajor ? 1.0 : 0.7
       });
       svg.appendChild(line);
@@ -181,23 +213,23 @@
 
     // left axis
     fixedAxis.setAttribute('width',W_LEFT); fixedAxis.setAttribute('height',H); fixedAxis.innerHTML='';
-    const axis = makeSvg('line', { x1: W_LEFT, x2: W_LEFT, y1: TOP, y2: TOP + PLOT_H, stroke: '#697384', 'stroke-width': 1.4 });
+    const axis = makeSvg('line', { x1: W_LEFT, x2: W_LEFT, y1: TOP, y2: TOP + PLOT_H, stroke: getCssVar('--chart-axis'), 'stroke-width': 1.4 });
     svg.appendChild(axis);
     for (let v = data.meta.y_min; v <= data.meta.y_max + 1e-9; v += data.meta.y_major_step) {
       const yy = y(v);
-      svg.appendChild(makeSvg('line', { x1: W_LEFT - 8, x2: W_LEFT, y1: yy, y2: yy, stroke: '#697384', 'stroke-width': 1.2 }));
-      addText(svg, W_LEFT - 12, yy + 4, String(v), { 'text-anchor': 'end', 'font-size': 12, fill: '#445063' });
+      svg.appendChild(makeSvg('line', { x1: W_LEFT - 8, x2: W_LEFT, y1: yy, y2: yy, stroke: getCssVar('--chart-axis'), 'stroke-width': 1.2 }));
+      addText(svg, W_LEFT - 12, yy + 4, String(v), { 'text-anchor': 'end', 'font-size': 12, fill: getCssVar('--chart-text') });
     }
     addText(svg, 18, TOP + PLOT_H / 2, '$/MM. BTU', {
       transform: `rotate(-90 18 ${TOP + PLOT_H / 2})`,
       'text-anchor': 'middle',
       'font-size': 18,
-      fill: '#1f2733'
+      fill: getCssVar('--chart-text')
     });
 
     // Copy just the common axis into a fixed overlay.
     const axisElements=Array.from(svg.children).slice(-((Math.round((data.meta.y_max-data.meta.y_min)/data.meta.y_major_step)+1)*2+2));
-    fixedAxis.appendChild(makeSvg('rect',{x:0,y:0,width:W_LEFT,height:H,fill:'#fff'}));
+    fixedAxis.appendChild(makeSvg('rect',{x:0,y:0,width:W_LEFT,height:H,fill:getCssVar('--panel')}));
     axisElements.forEach(el=>fixedAxis.appendChild(el.cloneNode(true)));
     // commodity columns
     commodities.forEach((c, i) => {
@@ -225,11 +257,11 @@
           x2: cx + tickLen / 2,
           y1: yy,
           y2: yy,
-          stroke: '#5b6574',
+          stroke: getCssVar('--chart-axis'),
           'stroke-width': isMajor ? 1.0 : 0.8
         }));
         if (isMajor) {
-          addText(svg, cx + 15, yy + 4, formatNative(nv, c), { 'font-size': 11, fill: '#3b4657' });
+          addText(svg, cx + 15, yy + 4, formatNative(nv, c), { 'font-size': 11, fill: getCssVar('--chart-text') });
         }
       }
 
@@ -261,9 +293,9 @@
       }
 
       // unit label top
-      addText(svg, cx, TOP - 12, c.unit, { 'font-size': 12, 'font-weight': 600, 'text-anchor': 'middle', fill: '#2f3948' });
+      addText(svg, cx, TOP - 12, c.unit, { 'font-size': 12, 'font-weight': 600, 'text-anchor': 'middle', fill: getCssVar('--chart-text') });
       // commodity label bottom
-      addText(svg, cx, TOP + PLOT_H + 28, c.name, { 'font-size': 12, 'text-anchor': 'middle', fill: '#1f2733' });
+      addText(svg, cx, TOP + PLOT_H + 28, c.name, { 'font-size': 12, 'text-anchor': 'middle', fill: getCssVar('--chart-text') });
 
       // markers
       (c.markers || []).forEach((m, idx) => {
@@ -298,6 +330,7 @@
     shown().forEach(c => {
       const card = document.createElement('div');
       card.className = 'detail-card';
+      const record=view==='market'&&!c.band?market.records[c.id]:null;
       const nominalMarkers = (c.markers || []).map(m => `${m.label}: ${formatEnergy(nativeToEnergy(m.native_price, c))}`).join(' · ');
       const p=properties.properties[c.id];
       const hh=c.band?c.band.mmbtu_per_unit_nominal:p.hhv;
@@ -313,7 +346,8 @@
         <p><strong>Basis:</strong> ${p.basis}</p>
         <p><strong>${p.status}:</strong> ${p.method}</p>
         <p>${p.density_note||''} ${links}</p>
-        <p><strong>Markers:</strong> ${nominalMarkers || '—'}</p>
+        <p><strong>Markers:</strong> ${nominalMarkers || (view==='market'?'No public benchmark configured':'—')}</p>
+        ${record?'<p><strong>'+record.name+'</strong>: '+record.price+' '+record.unit+' · '+record.date+' ('+record.frequency+')</p><p><a href="'+record.url+'" target="_blank" rel="noopener">'+record.source+'</a> · '+(marketAPI.stale(record)?'Stale / refresh failed':record.status)+'</p>':''}
         <p><strong>Notes:</strong> ${c.notes || '—'}</p>
       `;
       details.appendChild(card);
@@ -333,6 +367,11 @@
   }
 
   function bindControls() {
+    document.getElementById('viewSelect').value=view;
+    themeSelect.addEventListener('change',()=>{themeChoice=themeSelect.value;try{localStorage.setItem('henley-theme',themeChoice)}catch(e){}theme();render();});
+    const themeChanged=()=>{if(themeChoice==='system'){theme();render();}};
+    if(themeMedia.addEventListener)themeMedia.addEventListener('change',themeChanged);else themeMedia.addListener(themeChanged);
+    document.getElementById('refreshMarket').addEventListener('click',refreshMarket);
     let msw = waste();
     document.getElementById('wasteSelect').addEventListener('change',()=>{msw=waste();loadValues(msw);renderMswSummary()});
     document.getElementById('viewSelect').addEventListener('change',e=>{view=e.target.value;setBasis(view==='historical'?'legacy':'HHV');render()});
@@ -393,7 +432,7 @@
     });
 
     document.getElementById('downloadJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({...data,property_database_version:properties.version,display_basis:basis,active_energy_by_commodity:Object.fromEntries(data.commodities.map(c=>[c.id,energy(c)]))}, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({...data,property_database_version:properties.version,display_basis:basis,market_snapshot:market,active_energy_by_commodity:Object.fromEntries(data.commodities.map(c=>[c.id,energy(c)]))}, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -405,4 +444,5 @@
 
   bindControls();
   render();
+  refreshMarket();
 })();

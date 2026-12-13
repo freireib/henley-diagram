@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Henley Diagram MVP</title>
-  <link rel="stylesheet" href="style.css?v=0.3" />
+  <link rel="stylesheet" href="style.css?v=0.4" />
 </head>
 <body>
   <header class="topbar">
@@ -12,6 +12,7 @@
       <h1>Henley Diagram</h1>
       <p class="subtitle">Energy-normalized commodity price diagram · Based on the work of John Henley</p>
     </div>
+    <label class="theme-control">Appearance <select id="themeSelect"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
     <div class="meta-pill">Basis: <span id="basisLabel">HHV</span></div>
   </header>
 
@@ -75,10 +76,11 @@
     <section class="mainpanel">
       <div class="card chart-card">
         <div class="chart-toolbar">
-          <label>Diagram view <select id="viewSelect"><option value="all">All materials</option><option value="historical">Historical reconstruction</option><option value="thermal">Thermochemical feedstocks</option></select></label>
+          <label>Diagram view <select id="viewSelect"><option value="market">Latest public benchmarks</option><option value="all">All materials (historical + scenarios)</option><option value="historical">Historical reconstruction</option><option value="thermal">Thermochemical feedstocks</option></select></label>
           <label>Energy basis <select id="basisSelect"><option value="HHV" selected>Reference HHV</option><option value="LHV">Reference LHV (some estimates)</option><option value="legacy">Original chart factors</option></select></label>
           <button id="jumpWaste" class="secondary">Waste controls</button>
-          <div class="small muted">Historical prices + illustrative waste scenarios · scroll horizontally</div>
+          <div id="marketStatus" class="small muted" role="status">Historical prices + illustrative waste scenarios · scroll horizontally</div>
+          <button id="refreshMarket" class="secondary" hidden>Refresh benchmarks</button>
           <div class="legend">
             <span class="legend-item"><span class="swatch swatch-fossil"></span> Fossil / petrochemical</span>
             <span class="legend-item"><span class="swatch swatch-biomass"></span> Biomass / biofuels</span>
@@ -93,14 +95,15 @@
       </div>
 
       <div class="card">
-        <h2>Commodity properties &amp; provenance</h2><p class="small muted">Compare original ruler factors, reference HHV and LHV. Estimated values are labeled. <a href="properties.json" download>Download property database</a>.</p>
+        <h2>Commodity properties &amp; provenance</h2><p id="marketDisclaimer" class="small muted" hidden>Benchmarks have different market stages and dates. Retail prices include taxes; spot feedstock prices do not represent delivered contracts. Unavailable current prices are not substituted with historical data. Waste scenarios are not market quotations.</p><p class="small muted">Compare original ruler factors, reference HHV and LHV. Estimated values are labeled. <a href="properties.json" download>Download property database</a>.</p>
         <div id="commodityDetails" class="detail-grid"></div>
       </div>
     </section>
   </main>
 
-  <script src="data.js?v=0.3"></script>
-  <script src="properties.js?v=0.3"></script>
-  <script src="app.js?v=0.3"></script>
+  <script src="data.js?v=0.4"></script>
+  <script src="properties.js?v=0.4"></script>
+  <script src="market.js?v=0.4"></script>
+  <script src="app.js?v=0.4"></script>
 </body>
 </html>

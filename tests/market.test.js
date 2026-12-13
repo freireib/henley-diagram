@@ -1,0 +1,1 @@
+const assert=require('node:assert/strict');const m=require('../market.js');const seed=require('../market.json');assert(m.validate(seed));assert.equal(m.merge(seed).records.electricity.price,19.4);assert(m.stale(seed.records.natural_gas,Date.parse('2027-01-01')));assert(!m.validate({}));assert.equal(m.merge({}).records.crude_oil.price,84.21);console.log('Market tests passed');

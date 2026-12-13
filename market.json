@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-13",
+  "records": {
+    "natural_gas": {
+      "series": "DHHNGSP",
+      "name": "Henry Hub spot",
+      "source": "EIA via FRED",
+      "frequency": "daily",
+      "unit": "$/MMBtu (gross quotation)",
+      "multiplier": 1,
+      "max_age_days": 14,
+      "price": 3.09,
+      "date": "2026-12-08",
+      "url": "https://fred.stlouisfed.org/series/DHHNGSP",
+      "status": "verified initial snapshot"
+    },
+    "crude_oil": {
+      "series": "DCOILWTICO",
+      "name": "WTI Cushing spot",
+      "source": "EIA via FRED",
+      "frequency": "daily",
+      "unit": "$/bbl",
+      "multiplier": 1,
+      "max_age_days": 14,
+      "price": 84.21,
+      "date": "2026-12-08",
+      "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
+      "status": "verified initial snapshot"
+    },
+    "gasoline": {
+      "series": "GASREGW",
+      "name": "US regular retail, taxes included",
+      "source": "EIA via FRED",
+      "frequency": "weekly",
+      "unit": "$/gal",
+      "multiplier": 1,
+      "max_age_days": 21,
+      "price": 3.464,
+      "date": "2026-12-07",
+      "url": "https://fred.stlouisfed.org/series/GASREGW",
+      "status": "verified initial snapshot"
+    },
+    "electricity": {
+      "series": "APU000072610",
+      "name": "US urban household retail, taxes included",
+      "source": "BLS via FRED",
+      "frequency": "monthly",
+      "unit": "¢/kWh",
+      "multiplier": 100,
+      "max_age_days": 75,
+      "price": 19.4,
+      "date": "2026-11-01",
+      "url": "https://fred.stlouisfed.org/series/APU000072610",
+      "status": "verified initial snapshot"
+    }
+  }
+}
