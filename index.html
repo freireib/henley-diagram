@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Henley Diagram MVP</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Henley Diagram</h1>
+      <p class="subtitle">Energy-normalized commodity price diagram · Based on the work of John Henley</p>
+    </div>
+    <div class="meta-pill">Basis: <span id="basisLabel">HHV</span></div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>MSW scenario controls</h2>
+        <p class="small muted">Negative native price means the processor is paid to accept the feed.</p>
+        <div class="form-grid">
+          <label>Nominal net fee ($/US short ton)
+            <input id="msw_price_nominal" type="number" step="1" />
+          </label>
+          <label>Low net fee ($/US short ton)
+            <input id="msw_price_low" type="number" step="1" />
+          </label>
+          <label>High net fee ($/US short ton)
+            <input id="msw_price_high" type="number" step="1" />
+          </label>
+          <label>Nominal HHV (MMBtu/US short ton)
+            <input id="msw_hhv_nominal" type="number" step="0.1" />
+          </label>
+          <label>Low HHV (MMBtu/US short ton)
+            <input id="msw_hhv_low" type="number" step="0.1" />
+          </label>
+          <label>High HHV (MMBtu/US short ton)
+            <input id="msw_hhv_high" type="number" step="0.1" />
+          </label>
+        </div>
+        <div class="button-row">
+          <button id="applyMswBtn">Apply</button>
+          <button id="resetMswBtn" class="secondary">Reset</button>
+          <button id="downloadJsonBtn" class="secondary">Download scenario JSON</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>MSW band interpretation</h2>
+        <ul class="small">
+          <li><strong>Nominal marker:</strong> nominal fee and nominal HHV.</li>
+          <li><strong>Inner band:</strong> HHV uncertainty only, fee held at nominal.</li>
+          <li><strong>Outer band:</strong> combined HHV and fee envelope.</li>
+        </ul>
+        <div id="mswSummary" class="summary-box"></div>
+      </section>
+
+      <section class="card">
+        <h2>Notes</h2>
+        <ul id="notesList" class="small"></ul>
+      </section>
+    </aside>
+
+    <section class="mainpanel">
+      <div class="card chart-card">
+        <div class="chart-toolbar">
+          <div class="small muted">Scroll horizontally on mobile</div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch swatch-fossil"></span> Fossil / petrochemical</span>
+            <span class="legend-item"><span class="swatch swatch-biomass"></span> Biomass / biofuels</span>
+            <span class="legend-item"><span class="swatch swatch-electricity"></span> Electricity</span>
+            <span class="legend-item"><span class="swatch swatch-waste"></span> Waste / MSW</span>
+          </div>
+        </div>
+        <div class="chart-scroll">
+          <svg id="chartSvg" role="img" aria-label="Henley diagram"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Commodity detail</h2>
+        <div id="commodityDetails" class="detail-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
