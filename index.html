@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Henley Diagram MVP</title>
-  <link rel="stylesheet" href="style.css?v=0.4" />
+  <link rel="stylesheet" href="style.css?v=0.4.1" />
 </head>
 <body>
   <header class="topbar">
@@ -88,10 +88,27 @@
             <span class="legend-item"><span class="swatch swatch-waste"></span> Waste / MSW</span>
           </div>
         </div>
+        <details class="chart-options" id="columnOptions">
+          <summary>Columns <span id="columnCount" class="muted"></span></summary>
+          <div class="option-actions"><button type="button" id="selectAllColumns" class="secondary">All</button><button type="button" id="selectNoColumns" class="secondary">None</button><button type="button" id="selectPricedColumns" class="secondary">With prices</button><button type="button" id="resetColumns" class="secondary">Preset</button></div>
+          <div id="columnChecks" class="column-checks"></div>
+          <p class="small muted">Selections are saved separately for each diagram view. Unavailable market benchmarks are marked “No price”.</p>
+        </details>
+        <details class="chart-options" id="axisOptions">
+          <summary>Vertical axis <span id="axisRange" class="muted"></span></summary>
+          <label>Scale <select id="axisMode"><option value="auto">Automatic — include all selected values</option><option value="manual">Manual limits</option></select></label>
+          <div id="manualAxisFields" hidden>
+            <div class="axis-fields"><label>Minimum ($/MMBtu)<input type="number" id="axisMin" step="any"></label><label>Maximum ($/MMBtu)<input type="number" id="axisMax" step="any"></label></div>
+            <button type="button" id="applyAxis" class="secondary">Apply limits</button>
+          </div>
+          <p class="small muted">Automatic scaling fits selected price markers and full uncertainty bands with headroom. Manual limits may clip values; arrows indicate off-scale prices and bands.</p>
+          <p id="axisWarning" class="small muted" role="status"></p>
+        </details>
+        <div id="noColumns" class="small muted" hidden>No columns selected. Open Columns and choose materials to plot.</div>
         <div class="chart-shell"><svg id="fixedAxis" aria-hidden="true"></svg><div class="chart-scroll">
           <svg id="chartSvg" role="img" aria-label="Henley diagram"></svg>
         </div></div>
-        <p class="small muted">Waste: dark band = heating value only; light band = combined price and heating value. Native rulers use nominal heating value.</p>
+        <p class="small muted">Waste: narrow band = heating value only; wide band = combined price and heating value. Native rulers use nominal heating value.</p>
       </div>
 
       <div class="card">
@@ -101,9 +118,10 @@
     </section>
   </main>
 
-  <script src="data.js?v=0.4"></script>
-  <script src="properties.js?v=0.4"></script>
-  <script src="market.js?v=0.4"></script>
-  <script src="app.js?v=0.4"></script>
+  <script src="data.js?v=0.4.1"></script>
+  <script src="properties.js?v=0.4.1"></script>
+  <script src="market.js?v=0.4.1"></script>
+  <script src="plot.js?v=0.4.1"></script>
+  <script src="app.js?v=0.4.1"></script>
 </body>
 </html>

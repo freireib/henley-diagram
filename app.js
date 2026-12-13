@@ -6,6 +6,38 @@
   const fixedAxis = document.getElementById('fixedAxis');
   const storageKey = 'henley-waste-v02';
   let view = 'market';
+  const plot=window.HENLEY_PLOT;
+  const prefsKey='henley-chart-options-v1';
+  let prefs={columns:{},axes:{}};
+  try {const saved=JSON.parse(localStorage.getItem(prefsKey)||'null');if(saved&&typeof saved==='object'){prefs.columns=saved.columns&&typeof saved.columns==='object'?saved.columns:{};prefs.axes=saved.axes&&typeof saved.axes==='object'?saved.axes:{}}}catch(e){}
+  function savePrefs(){try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch(e){}}
+  const thermalIds=['natural_gas','coal','crude_oil','biomass','electricity','msw','rdf'];
+  function candidates(){return view==='historical'?data.commodities.filter(c=>c.group!=='waste'):data.commodities;}
+  function preset(){return candidates().filter(c=>view!=='thermal'||thermalIds.includes(c.id)).map(c=>c.id);}
+  function selected(){return new Set(Array.isArray(prefs.columns[view])?prefs.columns[view]:preset());}
+  function setSelected(ids){prefs.columns[view]=Array.from(ids);savePrefs();render();}
+  function manualAxis(){const a=prefs.axes[view];return a&&plot.validManual(a.min,a.max)?a:null;}
+  function refreshColumnControls(){
+    const cs=candidates(),chosen=selected(),list=document.getElementById('columnChecks');
+    list.innerHTML='';
+    for(const c of cs){
+      const label=document.createElement('label');label.className='column-choice';
+      const box=document.createElement('input');box.type='checkbox';box.checked=chosen.has(c.id);box.value=c.id;
+      box.addEventListener('change',()=>{const next=selected();if(box.checked)next.add(c.id);else next.delete(c.id);setSelected(next)});
+      const name=document.createElement('span');name.textContent=c.name.replace(/\n/g,' ');
+      label.appendChild(box);label.appendChild(name);
+      if(view==='market'&&!c.band&&!market.records[c.id]){const note=document.createElement('small');note.textContent='No price';note.className='muted';label.appendChild(note)}
+      list.appendChild(label);
+    }
+    document.getElementById('columnCount').textContent=cs.filter(c=>chosen.has(c.id)).length+' / '+cs.length;
+  }
+  function syncAxisControls(){
+    const a=manualAxis();
+    document.getElementById('axisMode').value=a?'manual':'auto';
+    document.getElementById('manualAxisFields').hidden=!a;
+    document.getElementById('axisMin').value=a?a.min:data.meta.y_min;
+    document.getElementById('axisMax').value=a?a.max:data.meta.y_max;
+  }
   const marketAPI=window.HENLEY_MARKET;
   let market=marketAPI.seed, marketState='Bundled verified snapshot';
   const themeSelect=document.getElementById('themeSelect');
@@ -47,10 +79,8 @@
   }
   const waste = () => data.commodities.find(c=>c.id===document.getElementById('wasteSelect').value);
   function shown() {
-    if(view==='market') return data.commodities.map(c=>({...c,markers:marketMarkers(c)}));
-    if(view==='historical') return data.commodities.filter(c=>c.group!=='waste');
-    if(view==='thermal') return data.commodities.filter(c=>['natural_gas','coal','crude_oil','biomass','electricity','msw','rdf'].includes(c.id));
-    return data.commodities;
+    const chosen=selected();
+    return candidates().filter(c=>chosen.has(c.id)).map(c=>view==='market'?({...c,markers:marketMarkers(c)}):c);
   }
   function valid(b) {
     return ['price_native_low','price_native_nominal','price_native_high','mmbtu_per_unit_low','mmbtu_per_unit_nominal','mmbtu_per_unit_high'].every(k=>Number.isFinite(b[k])) &&
@@ -66,16 +96,18 @@
   } catch(e) {}
   function saveLocal(){try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(data.commodities.filter(c=>c.band).map(c=>[c.id,c.band]))))}catch(e){}}
   function adjustAxis(cs){
-    const points=[0];
+    const points=[];
     for(const c of cs){
       for(const p of c.markers||[])points.push(nativeToEnergy(p.native_price,c));
       if(c.band){const r=calculateMswRanges(c);points.push(r.outerMin,r.outerMax);}
     }
-    const lo=Math.min(view==='historical'?0:-20,...points),hi=Math.max(view==='historical'?50:60,...points);
-    const step=Math.max(10,Math.ceil((hi-lo)/100/10)*10);
-    data.meta.y_min=Math.floor(lo/step)*step;
-    data.meta.y_max=Math.ceil(hi/step)*step;
-    data.meta.y_major_step=step;data.meta.y_minor_step=step/5;
+    const a=plot.axisBounds(points,manualAxis());
+    data.meta.y_min=a.min;data.meta.y_max=a.max;
+    data.meta.y_major_step=a.step;data.meta.y_minor_step=a.minor;
+    document.getElementById('axisRange').textContent=a.min+' to '+a.max+' $/MMBtu';
+    document.getElementById('axisWarning').textContent=a.outside?'Some selected values are off scale. Use Automatic to show all prices and bands.':'';
+    document.getElementById('noColumns').hidden=cs.length!==0;
+    document.querySelector('.chart-shell').hidden=cs.length===0;
   }
   const notesList = document.getElementById('notesList');
   const details = document.getElementById('commodityDetails');
@@ -102,8 +134,10 @@
     return energyValue * energy(c) / c.dollars_per_price_unit;
   }
 
+  function formatAxis(value){const a=Math.abs(value);return a>=100000?value.toExponential(1):Number(value.toPrecision(8)).toString();}
   function formatNative(value, c) {
     const av = Math.abs(value);
+    if (av >= 100000) return value.toExponential(1);
     if (av >= 100) return value.toFixed(0);
     if (av >= 10) return value.toFixed(0);
     if (av >= 1) return value.toFixed(2).replace(/\.00$/, '');
@@ -164,8 +198,9 @@
     });
 
     const commodities = shown(); adjustAxis(commodities);
+    refreshColumnControls();
     const W_LEFT = 78;
-    const W_COL = 86;
+    const W_COL = 118;
     const W_RIGHT = 40;
     const TOP = 44;
     const PLOT_H = 560;
@@ -197,7 +232,7 @@
     });
 
     // axis grid
-    for (let v = data.meta.y_min; v <= data.meta.y_max + 1e-9; v += data.meta.y_minor_step) {
+    for (const v of plot.ticks(data.meta.y_min,data.meta.y_max,data.meta.y_minor_step)) {
       const isMajor = Math.abs(v / data.meta.y_major_step - Math.round(v / data.meta.y_major_step)) < 1e-9;
       const yy = y(v);
       const line = makeSvg('line', {
@@ -205,20 +240,21 @@
         x2: W - W_RIGHT + 4,
         y1: yy,
         y2: yy,
-        stroke: isMajor ? getCssVar('--chart-major') : getCssVar('--chart-minor'),
-        'stroke-width': isMajor ? 1.0 : 0.7
+        stroke: v===0?getCssVar('--chart-axis'):(isMajor ? getCssVar('--chart-major') : getCssVar('--chart-minor')),
+        'stroke-width': v===0?1.7:(isMajor ? 1.0 : 0.7)
       });
       svg.appendChild(line);
     }
 
     // left axis
     fixedAxis.setAttribute('width',W_LEFT); fixedAxis.setAttribute('height',H); fixedAxis.innerHTML='';
+    const axisStart=svg.children.length;
     const axis = makeSvg('line', { x1: W_LEFT, x2: W_LEFT, y1: TOP, y2: TOP + PLOT_H, stroke: getCssVar('--chart-axis'), 'stroke-width': 1.4 });
     svg.appendChild(axis);
-    for (let v = data.meta.y_min; v <= data.meta.y_max + 1e-9; v += data.meta.y_major_step) {
+    for (const v of plot.ticks(data.meta.y_min,data.meta.y_max,data.meta.y_major_step)) {
       const yy = y(v);
       svg.appendChild(makeSvg('line', { x1: W_LEFT - 8, x2: W_LEFT, y1: yy, y2: yy, stroke: getCssVar('--chart-axis'), 'stroke-width': 1.2 }));
-      addText(svg, W_LEFT - 12, yy + 4, String(v), { 'text-anchor': 'end', 'font-size': 12, fill: getCssVar('--chart-text') });
+      addText(svg, W_LEFT - 12, yy + 4, formatAxis(v), { 'text-anchor': 'end', 'font-size': 12, fill: getCssVar('--chart-text') });
     }
     addText(svg, 18, TOP + PLOT_H / 2, '$/MM. BTU', {
       transform: `rotate(-90 18 ${TOP + PLOT_H / 2})`,
@@ -228,7 +264,7 @@
     });
 
     // Copy just the common axis into a fixed overlay.
-    const axisElements=Array.from(svg.children).slice(-((Math.round((data.meta.y_max-data.meta.y_min)/data.meta.y_major_step)+1)*2+2));
+    const axisElements=Array.from(svg.children).slice(axisStart);
     fixedAxis.appendChild(makeSvg('rect',{x:0,y:0,width:W_LEFT,height:H,fill:getCssVar('--panel')}));
     axisElements.forEach(el=>fixedAxis.appendChild(el.cloneNode(true)));
     // commodity columns
@@ -244,12 +280,11 @@
       if (!(c.group === 'waste' || (c.markers || []).some(m => m.native_price < 0))) {
         nativeMin = Math.max(0, nativeMin);
       }
-      const stride = Math.max(1,Math.ceil((nativeMax-nativeMin)/c.minor_tick/140));
-      const tickStep = c.minor_tick*stride;
-      const minorStart = Math.ceil(nativeMin / tickStep) * tickStep;
-      for (let nv = minorStart; nv <= nativeMax + 1e-9; nv += tickStep) {
+      const nt=plot.nativeTicks(nativeMin,nativeMax,c.major_tick);
+      const majorKeys=new Set(nt.major.map(n=>Number(n.toPrecision(10))));
+      for (const nv of nt.minor) {
         const yy = y(nativeToEnergy(nv, c));
-        const isMajor = Math.abs(nv / c.major_tick - Math.round(nv / c.major_tick)) < 1e-9;
+        const isMajor=majorKeys.has(Number(nv.toPrecision(10)));
         if (yy < TOP - 0.5 || yy > TOP + PLOT_H + 0.5) continue;
         const tickLen = isMajor ? 18 : 10;
         svg.appendChild(makeSvg('line', {
@@ -265,31 +300,23 @@
         }
       }
 
-      // MSW bands
-      if (c.band) {
-        const r = calculateMswRanges(c);
-        const outerY = y(r.outerMax);
-        const outerH = y(r.outerMin) - y(r.outerMax);
-        const innerY = y(r.innerMax);
-        const innerH = y(r.innerMin) - y(r.innerMax);
-        svg.appendChild(makeSvg('rect', {
-          x: x + 12,
-          y: outerY,
-          width: W_COL - 24,
-          height: outerH,
-          fill: getCssVar('--band-outer'),
-          stroke: 'none',
-          rx: 6
-        }));
-        svg.appendChild(makeSvg('rect', {
-          x: x + 22,
-          y: innerY,
-          width: W_COL - 44,
-          height: innerH,
-          fill: getCssVar('--band-inner'),
-          stroke: 'none',
-          rx: 5
-        }));
+      // Draw only the visible portion of the envelope; identify clipped endpoints.
+      if(c.band){
+        const r=calculateMswRanges(c);
+        function band(lo,hi,inset,fill){
+          const low=Math.max(lo,data.meta.y_min),high=Math.min(hi,data.meta.y_max);
+          if(low<=high){
+            const yy=y(high),height=y(low)-yy;
+            svg.appendChild(makeSvg('rect',{x:x+inset,y:yy,width:W_COL-2*inset,height:Math.max(1,height),fill,rx:4}));
+          }
+        }
+        band(r.outerMin,r.outerMax,12,getCssVar('--band-outer'));
+        band(r.innerMin,r.innerMax,28,getCssVar('--band-inner'));
+        if(r.outerMax>data.meta.y_max)addText(svg,x+W_COL-8,TOP+12,'↑',{fill:getCssVar('--chart-text'),'text-anchor':'end','font-size':15});
+        if(r.outerMin<data.meta.y_min)addText(svg,x+W_COL-8,TOP+PLOT_H-3,'↓',{fill:getCssVar('--chart-text'),'text-anchor':'end','font-size':15});
+      }
+      if(view==='market'&&!c.band&&!(c.markers||[]).length){
+        addText(svg,cx,TOP+PLOT_H/2,'No price',{'text-anchor':'middle','font-size':11,fill:getCssVar('--chart-text')});
       }
 
       // unit label top
@@ -299,10 +326,12 @@
 
       // markers
       (c.markers || []).forEach((m, idx) => {
-        const yy = y(nativeToEnergy(m.native_price, c));
-        if (yy < TOP || yy > TOP + PLOT_H) return;
-        const mx = x + 10;
-        const tagW = 34;
+        const val=nativeToEnergy(m.native_price,c);
+        const above=val>data.meta.y_max,below=val<data.meta.y_min;
+        const yy = Math.max(TOP,Math.min(TOP+PLOT_H,y(val)));
+        const mx = x + 4;
+        const label=(above?'↑ ':below?'↓ ':'')+formatNative(m.native_price,c);
+        const tagW = Math.max(39,Math.min(W_COL-9, label.length*6.6+15));
         const tagH = 18;
         const points = [
           [mx, yy],
@@ -311,13 +340,9 @@
           [mx + tagW, yy + tagH / 2],
           [mx + 10, yy + tagH / 2]
         ].map(p => p.join(',')).join(' ');
-        svg.appendChild(makeSvg('polygon', {
-          points,
-          fill: m.color || '#e6d95c',
-          stroke: '#7f7f5e',
-          'stroke-width': 0.9
-        }));
-        addText(svg, mx + 21, yy + 4, m.label, { 'font-size': 10.5, 'font-weight': 700, 'text-anchor': 'middle', fill: '#2c2c2c' });
+        const marker=makeSvg('polygon',{points,fill:m.color||'#e6d95c',stroke:'#7f7f5e','stroke-width':0.9});
+        const title=makeSvg('title');title.textContent=m.label+': '+formatNative(m.native_price,c)+' '+c.unit+' · '+formatEnergy(val)+(above||below?' · off scale':'');marker.appendChild(title);svg.appendChild(marker);
+        addText(svg, mx+(tagW+10)/2, yy+4, label, {'font-size':10.5,'font-weight':700,'text-anchor':'middle',fill:'#2c2c2c'});
       });
     });
 
@@ -368,13 +393,26 @@
 
   function bindControls() {
     document.getElementById('viewSelect').value=view;
+    document.getElementById('selectAllColumns').addEventListener('click',()=>setSelected(candidates().map(c=>c.id)));
+    document.getElementById('selectNoColumns').addEventListener('click',()=>setSelected([]));
+    document.getElementById('selectPricedColumns').addEventListener('click',()=>setSelected(candidates().filter(c=>view==='market'?marketMarkers(c).length:(c.markers||[]).length).map(c=>c.id)));
+    document.getElementById('resetColumns').addEventListener('click',()=>{delete prefs.columns[view];savePrefs();render()});
+    document.getElementById('axisMode').addEventListener('change',e=>{
+      if(e.target.value==='auto'){delete prefs.axes[view];savePrefs();render();syncAxisControls();}
+      else{prefs.axes[view]={min:data.meta.y_min,max:data.meta.y_max};savePrefs();syncAxisControls();render();}
+    });
+    document.getElementById('applyAxis').addEventListener('click',()=>{
+      const lo=document.getElementById('axisMin').value,hi=document.getElementById('axisMax').value;
+      if(!lo.trim()||!hi.trim()||!plot.validManual(Number(lo),Number(hi))){alert('Enter finite minimum and maximum limits, with maximum at least 0.01 above minimum.');return;}
+      prefs.axes[view]={min:Number(lo),max:Number(hi)};savePrefs();render();syncAxisControls();
+    });
     themeSelect.addEventListener('change',()=>{themeChoice=themeSelect.value;try{localStorage.setItem('henley-theme',themeChoice)}catch(e){}theme();render();});
     const themeChanged=()=>{if(themeChoice==='system'){theme();render();}};
     if(themeMedia.addEventListener)themeMedia.addEventListener('change',themeChanged);else themeMedia.addListener(themeChanged);
     document.getElementById('refreshMarket').addEventListener('click',refreshMarket);
     let msw = waste();
     document.getElementById('wasteSelect').addEventListener('change',()=>{msw=waste();loadValues(msw);renderMswSummary()});
-    document.getElementById('viewSelect').addEventListener('change',e=>{view=e.target.value;setBasis(view==='historical'?'legacy':'HHV');render()});
+    document.getElementById('viewSelect').addEventListener('change',e=>{view=e.target.value;setBasis(view==='historical'?'legacy':'HHV');render();syncAxisControls()});
     document.getElementById('basisSelect').addEventListener('change',e=>{setBasis(e.target.value);render()});
     document.getElementById('jumpWaste').addEventListener('click',()=>document.querySelector('.sidebar').scrollIntoView({behavior:'smooth'}));
     const ids = {
@@ -432,7 +470,7 @@
     });
 
     document.getElementById('downloadJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({...data,property_database_version:properties.version,display_basis:basis,market_snapshot:market,active_energy_by_commodity:Object.fromEntries(data.commodities.map(c=>[c.id,energy(c)]))}, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({...data,property_database_version:properties.version,display_basis:basis,display_view:view,selected_commodity_ids:[...selected()],axis_limits:{min:data.meta.y_min,max:data.meta.y_max,mode:manualAxis()?'manual':'auto'},market_snapshot:market,active_energy_by_commodity:Object.fromEntries(data.commodities.map(c=>[c.id,energy(c)]))}, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -444,5 +482,6 @@
 
   bindControls();
   render();
+  syncAxisControls();
   refreshMarket();
 })();
