@@ -182,3 +182,10 @@ ul { padding-left: 1.2rem; }
 }
 
 @media (max-width: 980px) { .mainpanel { order: -1; } }
+
+.chart-shell {position:relative;min-width:0;}
+#fixedAxis {position:absolute;left:1px;top:1px;z-index:2;pointer-events:none;}
+#chartSvg {min-width:0;}
+select {font:inherit;padding:.5rem;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);}
+.sidebar {scroll-margin-top:110px;}
+@media(max-width:980px){.topbar{position:static}.layout{padding:.5rem;gap:.5rem}.mainpanel{display:contents}.chart-card{order:-2;min-width:0}.sidebar{order:-1;scroll-margin-top:0}.card{padding:.75rem}}

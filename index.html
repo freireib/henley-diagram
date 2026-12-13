@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Henley Diagram MVP</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=0.2" />
 </head>
 <body>
   <header class="topbar">
@@ -18,7 +18,8 @@
   <main class="layout">
     <aside class="sidebar">
       <section class="card">
-        <h2>MSW scenario controls</h2>
+        <h2>Waste scenario controls</h2>
+        <label>Material <select id="wasteSelect"><option value="msw">MSW · as received</option><option value="rdf">RDF · processed</option></select></label>
         <p class="small muted">Negative native price means the processor is paid to accept the feed.</p>
         <div class="form-grid">
           <label>Nominal net fee ($/US short ton)
@@ -48,11 +49,12 @@
       </section>
 
       <section class="card">
-        <h2>MSW band interpretation</h2>
+        <h2>Waste band interpretation</h2>
         <ul class="small">
           <li><strong>Nominal marker:</strong> nominal fee and nominal HHV.</li>
           <li><strong>Inner band:</strong> HHV uncertainty only, fee held at nominal.</li>
           <li><strong>Outer band:</strong> combined HHV and fee envelope.</li>
+          <li>Price-only range is reported separately; all ranges are scenario bounds, not probabilities.</li>
         </ul>
         <div id="mswSummary" class="summary-box"></div>
       </section>
@@ -60,13 +62,17 @@
       <section class="card">
         <h2>Notes</h2>
         <ul id="notesList" class="small"></ul>
+        <p class="small"><a href="https://www.law.cornell.edu/cfr/text/40/60.1460">EPA regulatory design heating values (40 CFR 60.1460)</a>: MSW 9 and RDF 11 MMBtu/US short ton; these are not feed measurements.</p>
+        <p class="small">Scenario edits stay on this browser and are not uploaded. Download JSON to retain a separate copy.</p>
       </section>
     </aside>
 
     <section class="mainpanel">
       <div class="card chart-card">
         <div class="chart-toolbar">
-          <div class="small muted">Scroll horizontally on mobile</div>
+          <label>Diagram view <select id="viewSelect"><option value="all">All materials</option><option value="historical">Historical reconstruction</option><option value="thermal">Thermochemical feedstocks</option></select></label>
+          <button id="jumpWaste" class="secondary">Waste controls</button>
+          <div class="small muted">Historical prices + illustrative waste scenarios · scroll horizontally</div>
           <div class="legend">
             <span class="legend-item"><span class="swatch swatch-fossil"></span> Fossil / petrochemical</span>
             <span class="legend-item"><span class="swatch swatch-biomass"></span> Biomass / biofuels</span>
@@ -74,9 +80,10 @@
             <span class="legend-item"><span class="swatch swatch-waste"></span> Waste / MSW</span>
           </div>
         </div>
-        <div class="chart-scroll">
+        <div class="chart-shell"><svg id="fixedAxis" aria-hidden="true"></svg><div class="chart-scroll">
           <svg id="chartSvg" role="img" aria-label="Henley diagram"></svg>
-        </div>
+        </div></div>
+        <p class="small muted">Waste: dark band = heating value only; light band = combined price and heating value. Native rulers use nominal heating value.</p>
       </div>
 
       <div class="card">
@@ -86,7 +93,7 @@
     </section>
   </main>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=0.2"></script>
+  <script src="app.js?v=0.2"></script>
 </body>
 </html>

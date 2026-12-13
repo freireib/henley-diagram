@@ -3,6 +3,40 @@
   const originalData = JSON.parse(JSON.stringify(window.HENLEY_DATA));
 
   const svg = document.getElementById('chartSvg');
+  const fixedAxis = document.getElementById('fixedAxis');
+  const storageKey = 'henley-waste-v02';
+  let view = 'all';
+  const waste = () => data.commodities.find(c=>c.id===document.getElementById('wasteSelect').value);
+  function shown() {
+    if(view==='historical') return data.commodities.filter(c=>c.group!=='waste');
+    if(view==='thermal') return data.commodities.filter(c=>['natural_gas','coal','crude_oil','biomass','electricity','msw','rdf'].includes(c.id));
+    return data.commodities;
+  }
+  function valid(b) {
+    return ['price_native_low','price_native_nominal','price_native_high','mmbtu_per_unit_low','mmbtu_per_unit_nominal','mmbtu_per_unit_high'].every(k=>Number.isFinite(b[k])) &&
+      b.mmbtu_per_unit_low>0 && b.mmbtu_per_unit_low<=b.mmbtu_per_unit_nominal && b.mmbtu_per_unit_nominal<=b.mmbtu_per_unit_high &&
+      b.price_native_low<=b.price_native_nominal && b.price_native_nominal<=b.price_native_high &&
+      Math.max(Math.abs(b.price_native_low),Math.abs(b.price_native_high))/b.mmbtu_per_unit_low<=10000 &&
+      b.mmbtu_per_unit_high<=1000;
+  }
+  function setBand(c,b){Object.assign(c.band,b);c.mmbtu_per_unit=c.band.mmbtu_per_unit_nominal;c.markers[0].native_price=c.band.price_native_nominal;}
+  try {
+    const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+    data.commodities.filter(c=>c.band).forEach(c=>{const b=saved?.[c.id];if(b&&valid(b))setBand(c,b)});
+  } catch(e) {}
+  function saveLocal(){try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(data.commodities.filter(c=>c.band).map(c=>[c.id,c.band]))))}catch(e){}}
+  function adjustAxis(cs){
+    const points=[0];
+    for(const c of cs){
+      for(const p of c.markers||[])points.push(nativeToEnergy(p.native_price,c));
+      if(c.band){const r=calculateMswRanges(c);points.push(r.outerMin,r.outerMax);}
+    }
+    const lo=Math.min(view==='historical'?0:-20,...points),hi=Math.max(view==='historical'?50:60,...points);
+    const step=Math.max(10,Math.ceil((hi-lo)/100/10)*10);
+    data.meta.y_min=Math.floor(lo/step)*step;
+    data.meta.y_max=Math.ceil(hi/step)*step;
+    data.meta.y_major_step=step;data.meta.y_minor_step=step/5;
+  }
   const notesList = document.getElementById('notesList');
   const details = document.getElementById('commodityDetails');
   const basisLabel = document.getElementById('basisLabel');
@@ -40,25 +74,8 @@
     return `${value.toFixed(2).replace(/\.00$/, '')} $/MMBtu`;
   }
 
-  function calculateMswRanges(msw) {
-    const b = msw.band;
-    const innerA = b.price_native_nominal / b.mmbtu_per_unit_low;
-    const innerB = b.price_native_nominal / b.mmbtu_per_unit_high;
-    const innerMin = Math.min(innerA, innerB);
-    const innerMax = Math.max(innerA, innerB);
-
-    const combos = [
-      b.price_native_low / b.mmbtu_per_unit_low,
-      b.price_native_low / b.mmbtu_per_unit_high,
-      b.price_native_high / b.mmbtu_per_unit_low,
-      b.price_native_high / b.mmbtu_per_unit_high
-    ];
-    const outerMin = Math.min(...combos);
-    const outerMax = Math.max(...combos);
-    const nominal = b.price_native_nominal / b.mmbtu_per_unit_nominal;
-
-    return { nominal, innerMin, innerMax, outerMin, outerMax };
-  }
+  function ranges(b,k=1){const calc=(p,h)=>k*p/h;const inner=[calc(b.price_native_nominal,b.mmbtu_per_unit_low),calc(b.price_native_nominal,b.mmbtu_per_unit_high)];const price=[calc(b.price_native_low,b.mmbtu_per_unit_nominal),calc(b.price_native_high,b.mmbtu_per_unit_nominal)];const all=[b.price_native_low,b.price_native_high].flatMap(p=>[b.mmbtu_per_unit_low,b.mmbtu_per_unit_high].map(h=>calc(p,h)));return {nominal:calc(b.price_native_nominal,b.mmbtu_per_unit_nominal),innerMin:Math.min(...inner),innerMax:Math.max(...inner),priceMin:Math.min(...price),priceMax:Math.max(...price),outerMin:Math.min(...all),outerMax:Math.max(...all)}}
+  function calculateMswRanges(c){return ranges(c.band,c.dollars_per_price_unit);}
 
   function yScaleFactory(meta, top, plotHeight) {
     return function (value) {
@@ -100,6 +117,7 @@
       notesList.appendChild(li);
     });
 
+    const commodities = shown(); adjustAxis(commodities);
     const W_LEFT = 78;
     const W_COL = 86;
     const W_RIGHT = 40;
@@ -107,7 +125,7 @@
     const PLOT_H = 560;
     const BOTTOM = 84;
     const H = TOP + PLOT_H + BOTTOM;
-    const W = W_LEFT + data.commodities.length * W_COL + W_RIGHT;
+    const W = W_LEFT + commodities.length * W_COL + W_RIGHT;
     svg.setAttribute('width', W);
     svg.setAttribute('height', H);
     svg.innerHTML = '';
@@ -118,7 +136,7 @@
     svg.appendChild(bg);
 
     // backgrounds per commodity
-    data.commodities.forEach((c, i) => {
+    commodities.forEach((c, i) => {
       const x = W_LEFT + i * W_COL;
       const rect = makeSvg('rect', {
         x,
@@ -148,6 +166,7 @@
     }
 
     // left axis
+    fixedAxis.setAttribute('width',W_LEFT); fixedAxis.setAttribute('height',H); fixedAxis.innerHTML='';
     const axis = makeSvg('line', { x1: W_LEFT, x2: W_LEFT, y1: TOP, y2: TOP + PLOT_H, stroke: '#697384', 'stroke-width': 1.4 });
     svg.appendChild(axis);
     for (let v = data.meta.y_min; v <= data.meta.y_max + 1e-9; v += data.meta.y_major_step) {
@@ -162,8 +181,12 @@
       fill: '#1f2733'
     });
 
+    // Copy just the common axis into a fixed overlay.
+    const axisElements=Array.from(svg.children).slice(-((Math.round((data.meta.y_max-data.meta.y_min)/data.meta.y_major_step)+1)*2+2));
+    fixedAxis.appendChild(makeSvg('rect',{x:0,y:0,width:W_LEFT,height:H,fill:'#fff'}));
+    axisElements.forEach(el=>fixedAxis.appendChild(el.cloneNode(true)));
     // commodity columns
-    data.commodities.forEach((c, i) => {
+    commodities.forEach((c, i) => {
       const x = W_LEFT + i * W_COL;
       const cx = x + W_COL / 2;
 
@@ -175,8 +198,10 @@
       if (!(c.group === 'waste' || (c.markers || []).some(m => m.native_price < 0))) {
         nativeMin = Math.max(0, nativeMin);
       }
-      const minorStart = Math.ceil(nativeMin / c.minor_tick) * c.minor_tick;
-      for (let nv = minorStart; nv <= nativeMax + 1e-9; nv += c.minor_tick) {
+      const stride = Math.max(1,Math.ceil((nativeMax-nativeMin)/c.minor_tick/140));
+      const tickStep = c.minor_tick*stride;
+      const minorStart = Math.ceil(nativeMin / tickStep) * tickStep;
+      for (let nv = minorStart; nv <= nativeMax + 1e-9; nv += tickStep) {
         const yy = y(nativeToEnergy(nv, c));
         const isMajor = Math.abs(nv / c.major_tick - Math.round(nv / c.major_tick)) < 1e-9;
         if (yy < TOP - 0.5 || yy > TOP + PLOT_H + 0.5) continue;
@@ -256,7 +281,7 @@
 
   function renderDetails() {
     details.innerHTML = '';
-    data.commodities.forEach(c => {
+    shown().forEach(c => {
       const card = document.createElement('div');
       card.className = 'detail-card';
       const nominalMarkers = (c.markers || []).map(m => `${m.label}: ${formatEnergy(nativeToEnergy(m.native_price, c))}`).join(' · ');
@@ -272,19 +297,22 @@
   }
 
   function renderMswSummary() {
-    const msw = data.commodities.find(c => c.id === 'msw');
+    const msw = waste();
     const r = calculateMswRanges(msw);
     mswSummary.innerHTML = `
       <div><strong>Nominal:</strong> ${formatEnergy(r.nominal)}</div>
       <div><strong>Inner band:</strong> ${formatEnergy(r.innerMin)} to ${formatEnergy(r.innerMax)}</div>
+      <div><strong>Price-only:</strong> ${formatEnergy(r.priceMin)} to ${formatEnergy(r.priceMax)}</div>
       <div><strong>Outer band:</strong> ${formatEnergy(r.outerMin)} to ${formatEnergy(r.outerMax)}</div>
       <div class="muted" style="margin-top:0.4rem;">${msw.band.explanation}</div>
     `;
   }
 
   function bindControls() {
-    const msw = data.commodities.find(c => c.id === 'msw');
-    const msw0 = originalData.commodities.find(c => c.id === 'msw');
+    let msw = waste();
+    document.getElementById('wasteSelect').addEventListener('change',()=>{msw=waste();loadValues(msw);renderMswSummary()});
+    document.getElementById('viewSelect').addEventListener('change',e=>{view=e.target.value;render()});
+    document.getElementById('jumpWaste').addEventListener('click',()=>document.querySelector('.sidebar').scrollIntoView({behavior:'smooth'}));
     const ids = {
       msw_price_nominal: 'price_native_nominal',
       msw_price_low: 'price_native_low',
@@ -314,27 +342,24 @@
         }
         next[field] = Number(raw);
       }
-      if (next.mmbtu_per_unit_low <= 0 ||
-          next.mmbtu_per_unit_low > next.mmbtu_per_unit_nominal ||
-          next.mmbtu_per_unit_nominal > next.mmbtu_per_unit_high ||
-          next.price_native_low > next.price_native_nominal ||
-          next.price_native_nominal > next.price_native_high) {
-        alert('Use positive heating values and ordered low, nominal and high bounds.'); return;
+      if (!valid(next)) {
+        alert('Use positive heating values and ordered low, nominal and high bounds within the display range.'); return;
       }
       Object.assign(msw.band, next);
       msw.mmbtu_per_unit = msw.band.mmbtu_per_unit_nominal;
       if (msw.markers && msw.markers[0]) {
         msw.markers[0].native_price = msw.band.price_native_nominal;
       }
-      render();
+      saveLocal(); render();
     });
 
     document.getElementById('resetMswBtn').addEventListener('click', () => {
+      const msw0=originalData.commodities.find(c=>c.id===msw.id);
       msw.band = JSON.parse(JSON.stringify(msw0.band));
       msw.mmbtu_per_unit = msw0.mmbtu_per_unit;
       msw.markers = JSON.parse(JSON.stringify(msw0.markers));
       loadValues(msw0);
-      render();
+      saveLocal(); render();
     });
 
     document.getElementById('downloadJsonBtn').addEventListener('click', () => {

@@ -61,3 +61,6 @@ Negative native price means the processor is paid to accept the feed.
 
 ## Attribution
 Based on the energy-normalized commodity price diagram developed by John Henley at The Dow Chemical Company. Public demonstration: reconstructed historical prices and illustrative MSW assumptions, not live prices or client-specific data.
+
+## v0.2 — 2026-12-13
+Historical, all-material and thermochemical views. MSW and RDF are independent editable scenarios, stored locally in the browser. Negative net gate price denotes revenue. Inner band varies energy at nominal price; price-only range varies price at nominal energy; outer band is the extrema of the four corner ratios for positive energy bounds. Not a probability interval. All waste values per US short ton. Reference: 40 CFR 60.1460 (https://www.law.cornell.edu/cfr/text/40/60.1460), regulatory nominal values 9 and 11 MMBtu/short ton for MSW/RDF respectively. Scenario defaults are illustrative, not measured or market data. Historical reconstruction is preserved unchanged; exact HHV/LHV basis remains unverified. No live data pipeline yet. Next: sourced benchmark schema, automated public price retrieval, composition model, and audited HHV/LHV properties.

@@ -2,15 +2,15 @@
   "meta": {
     "title": "Henley Diagram MVP",
     "subtitle": "Energy-normalized commodity price diagram",
-    "basis": "HHV",
+    "basis": "Historical reconstruction / nominal HHV",
     "y_min": -20,
     "y_max": 60,
     "y_major_step": 10,
     "y_minor_step": 2,
     "notes": [
-      "Historical commodity values are illustrative and largely reconstructed from the original Henley/Banholzer-style chart.",
-      "MSW values are provisional scenario values for illustrative screening, not benchmark market data.",
-      "Negative native price means the processor is paid to accept the material."
+      "Original commodity markers are historical reconstructions, not current prices; exact dates and heating-value conventions are not fully verified.",
+      "Waste ranges are illustrative, not market quotations or statistical confidence intervals. Nominal rulers use the chosen heating value.",
+      "Negative price means the processor receives money per unit of incoming material."
     ]
   },
   "commodities": [
@@ -249,7 +249,36 @@
         "outer_label": "HHV + fee",
         "explanation": "Inner band uses the nominal net gate fee with low/high HHV. Outer band uses both the low/high net fee and low/high HHV envelope."
       },
-      "notes": "Provisional illustrative MSW scenario; negative price means the processor is paid to accept the waste."
+      "notes": "As-received illustrative scenario, not a measured feed or quoted price. EPA regulatory design heating value: 9 MMBtu/US short ton; scenario nominal 10."
+    },
+    {
+      "id": "rdf",
+      "name": "RDF",
+      "unit": "$/short ton",
+      "mmbtu_per_unit": 11,
+      "dollars_per_price_unit": 1,
+      "major_tick": 20,
+      "minor_tick": 5,
+      "group": "waste",
+      "markers": [
+        {
+          "label": "Nom",
+          "native_price": 0,
+          "color": "#8bd17c"
+        }
+      ],
+      "band": {
+        "price_native_nominal": 0,
+        "price_native_low": -40,
+        "price_native_high": 40,
+        "mmbtu_per_unit_nominal": 11,
+        "mmbtu_per_unit_low": 9,
+        "mmbtu_per_unit_high": 15,
+        "inner_label": "HHV only",
+        "outer_label": "HHV + fee",
+        "explanation": "Inner band uses the nominal net gate fee with low/high HHV. Outer band uses both the low/high net fee and low/high HHV envelope."
+      },
+      "notes": "Processed refuse-derived fuel. EPA regulatory design heating value: 11 MMBtu/US short ton. Price and range are illustrative only; zero is not a market estimate."
     }
   ]
 }
