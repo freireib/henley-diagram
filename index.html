@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Henley Diagram MVP</title>
-  <link rel="stylesheet" href="style.css?v=0.2" />
+  <link rel="stylesheet" href="style.css?v=0.3" />
 </head>
 <body>
   <header class="topbar">
@@ -41,6 +41,11 @@
             <input id="msw_hhv_high" type="number" step="0.1" />
           </label>
         </div>
+        <p class="small muted">HHV inputs always remain as received. For LHV, enter moisture as a percent of received mass and combustible hydrogen as a percent of dry mass (including dry ash). These are scenario assumptions, not composition measurements.</p>
+        <div class="form-grid">
+          <label>Moisture, wet basis (%) <input id="wasteMoisture" type="number" min="0" max="99" step="0.1"></label>
+          <label>Hydrogen, dry basis (%) <input id="wasteHydrogen" type="number" min="0" max="20" step="0.1"></label>
+        </div>
         <div class="button-row">
           <button id="applyMswBtn">Apply</button>
           <button id="resetMswBtn" class="secondary">Reset</button>
@@ -52,8 +57,8 @@
         <h2>Waste band interpretation</h2>
         <ul class="small">
           <li><strong>Nominal marker:</strong> nominal fee and nominal HHV.</li>
-          <li><strong>Inner band:</strong> HHV uncertainty only, fee held at nominal.</li>
-          <li><strong>Outer band:</strong> combined HHV and fee envelope.</li>
+          <li><strong>Inner band:</strong> heating-value uncertainty only, fee held at nominal.</li>
+          <li><strong>Outer band:</strong> combined heating-value and fee envelope.</li>
           <li>Price-only range is reported separately; all ranges are scenario bounds, not probabilities.</li>
         </ul>
         <div id="mswSummary" class="summary-box"></div>
@@ -71,6 +76,7 @@
       <div class="card chart-card">
         <div class="chart-toolbar">
           <label>Diagram view <select id="viewSelect"><option value="all">All materials</option><option value="historical">Historical reconstruction</option><option value="thermal">Thermochemical feedstocks</option></select></label>
+          <label>Energy basis <select id="basisSelect"><option value="HHV" selected>Reference HHV</option><option value="LHV">Reference LHV (some estimates)</option><option value="legacy">Original chart factors</option></select></label>
           <button id="jumpWaste" class="secondary">Waste controls</button>
           <div class="small muted">Historical prices + illustrative waste scenarios · scroll horizontally</div>
           <div class="legend">
@@ -87,13 +93,14 @@
       </div>
 
       <div class="card">
-        <h2>Commodity detail</h2>
+        <h2>Commodity properties &amp; provenance</h2><p class="small muted">Compare original ruler factors, reference HHV and LHV. Estimated values are labeled. <a href="properties.json" download>Download property database</a>.</p>
         <div id="commodityDetails" class="detail-grid"></div>
       </div>
     </section>
   </main>
 
-  <script src="data.js?v=0.2"></script>
-  <script src="app.js?v=0.2"></script>
+  <script src="data.js?v=0.3"></script>
+  <script src="properties.js?v=0.3"></script>
+  <script src="app.js?v=0.3"></script>
 </body>
 </html>

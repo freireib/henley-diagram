@@ -10,7 +10,8 @@
     "notes": [
       "Original commodity markers are historical reconstructions, not current prices; exact dates and heating-value conventions are not fully verified.",
       "Waste ranges are illustrative, not market quotations or statistical confidence intervals. Nominal rulers use the chosen heating value.",
-      "Negative price means the processor receives money per unit of incoming material."
+      "Negative price means the processor receives money per unit of incoming material.",
+      "All price markers remain historical or illustrative. Reference properties are representative of specified material grades, not measurements of the historical transactions."
     ]
   },
   "commodities": [
@@ -247,7 +248,9 @@
         "mmbtu_per_unit_high": 13,
         "inner_label": "HHV only",
         "outer_label": "HHV + fee",
-        "explanation": "Inner band uses the nominal net gate fee with low/high HHV. Outer band uses both the low/high net fee and low/high HHV envelope."
+        "explanation": "Inner band uses the nominal net gate fee with low/high HHV. Outer band uses both the low/high net fee and low/high HHV envelope.",
+        "moisture_wet": 0.25,
+        "hydrogen_dry": 0.05
       },
       "notes": "As-received illustrative scenario, not a measured feed or quoted price. EPA regulatory design heating value: 9 MMBtu/US short ton; scenario nominal 10."
     },
@@ -276,7 +279,9 @@
         "mmbtu_per_unit_high": 15,
         "inner_label": "HHV only",
         "outer_label": "HHV + fee",
-        "explanation": "Inner band uses the nominal net gate fee with low/high HHV. Outer band uses both the low/high net fee and low/high HHV envelope."
+        "explanation": "Inner band uses the nominal net gate fee with low/high HHV. Outer band uses both the low/high net fee and low/high HHV envelope.",
+        "moisture_wet": 0.15,
+        "hydrogen_dry": 0.06
       },
       "notes": "Processed refuse-derived fuel. EPA regulatory design heating value: 11 MMBtu/US short ton. Price and range are illustrative only; zero is not a market estimate."
     }

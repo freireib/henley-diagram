@@ -6,6 +6,19 @@
   const fixedAxis = document.getElementById('fixedAxis');
   const storageKey = 'henley-waste-v02';
   let view = 'all';
+  let basis = 'HHV';
+  const properties=window.HENLEY_PROPERTIES;
+  const energy=c=>properties.activeEnergy(c,basis);
+  function canUseLHV(){
+    return data.commodities.filter(c=>c.band).every(c=>{
+      const b=properties.activeBand(c,'LHV');
+      return b.mmbtu_per_unit_low>0 && Math.max(Math.abs(b.price_native_low),Math.abs(b.price_native_high))/b.mmbtu_per_unit_low<=10000;
+    });
+  }
+  function setBasis(value){
+    if(value==='LHV'&&!canUseLHV()){alert('LHV is nonpositive or outside the display limit for a saved waste scenario. Adjust HHV, moisture or hydrogen first.');value='HHV';}
+    basis=value;document.getElementById('basisSelect').value=basis;
+  }
   const waste = () => data.commodities.find(c=>c.id===document.getElementById('wasteSelect').value);
   function shown() {
     if(view==='historical') return data.commodities.filter(c=>c.group!=='waste');
@@ -17,12 +30,12 @@
       b.mmbtu_per_unit_low>0 && b.mmbtu_per_unit_low<=b.mmbtu_per_unit_nominal && b.mmbtu_per_unit_nominal<=b.mmbtu_per_unit_high &&
       b.price_native_low<=b.price_native_nominal && b.price_native_nominal<=b.price_native_high &&
       Math.max(Math.abs(b.price_native_low),Math.abs(b.price_native_high))/b.mmbtu_per_unit_low<=10000 &&
-      b.mmbtu_per_unit_high<=1000;
+      b.mmbtu_per_unit_high<=1000 && Number.isFinite(b.moisture_wet) && b.moisture_wet>=0 && b.moisture_wet<1 && Number.isFinite(b.hydrogen_dry) && b.hydrogen_dry>=0 && b.hydrogen_dry<=.2;
   }
   function setBand(c,b){Object.assign(c.band,b);c.mmbtu_per_unit=c.band.mmbtu_per_unit_nominal;c.markers[0].native_price=c.band.price_native_nominal;}
   try {
     const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
-    data.commodities.filter(c=>c.band).forEach(c=>{const b=saved?.[c.id];if(b&&valid(b))setBand(c,b)});
+    data.commodities.filter(c=>c.band).forEach(c=>{const b=saved?.[c.id];if(b&&valid({...c.band,...b}))setBand(c,{...c.band,...b})});
   } catch(e) {}
   function saveLocal(){try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(data.commodities.filter(c=>c.band).map(c=>[c.id,c.band]))))}catch(e){}}
   function adjustAxis(cs){
@@ -55,11 +68,11 @@
   }
 
   function nativeToEnergy(nativeValue, c) {
-    return nativeValue * c.dollars_per_price_unit / c.mmbtu_per_unit;
+    return nativeValue * c.dollars_per_price_unit / energy(c);
   }
 
   function energyToNative(energyValue, c) {
-    return energyValue * c.mmbtu_per_unit / c.dollars_per_price_unit;
+    return energyValue * energy(c) / c.dollars_per_price_unit;
   }
 
   function formatNative(value, c) {
@@ -75,7 +88,7 @@
   }
 
   function ranges(b,k=1){const calc=(p,h)=>k*p/h;const inner=[calc(b.price_native_nominal,b.mmbtu_per_unit_low),calc(b.price_native_nominal,b.mmbtu_per_unit_high)];const price=[calc(b.price_native_low,b.mmbtu_per_unit_nominal),calc(b.price_native_high,b.mmbtu_per_unit_nominal)];const all=[b.price_native_low,b.price_native_high].flatMap(p=>[b.mmbtu_per_unit_low,b.mmbtu_per_unit_high].map(h=>calc(p,h)));return {nominal:calc(b.price_native_nominal,b.mmbtu_per_unit_nominal),innerMin:Math.min(...inner),innerMax:Math.max(...inner),priceMin:Math.min(...price),priceMax:Math.max(...price),outerMin:Math.min(...all),outerMax:Math.max(...all)}}
-  function calculateMswRanges(c){return ranges(c.band,c.dollars_per_price_unit);}
+  function calculateMswRanges(c){return ranges(properties.activeBand(c,basis),c.dollars_per_price_unit);}
 
   function yScaleFactory(meta, top, plotHeight) {
     return function (value) {
@@ -109,7 +122,8 @@
   }
 
   function render() {
-    basisLabel.textContent = data.meta.basis;
+    basisLabel.textContent = basis==='legacy'?'Original factors (waste HHV)':basis+(basis==='LHV'?' · estimates included':' · reference');
+    data.meta.basis=basis;
     notesList.innerHTML = '';
     data.meta.notes.forEach(note => {
       const li = document.createElement('li');
@@ -285,10 +299,20 @@
       const card = document.createElement('div');
       card.className = 'detail-card';
       const nominalMarkers = (c.markers || []).map(m => `${m.label}: ${formatEnergy(nativeToEnergy(m.native_price, c))}`).join(' · ');
+      const p=properties.properties[c.id];
+      const hh=c.band?c.band.mmbtu_per_unit_nominal:p.hhv;
+      const ll=c.band?properties.activeBand(c,'LHV').mmbtu_per_unit_nominal:p.lhv;
+      const fmt=n=>Number.isFinite(n)&&n>0?Number(n.toPrecision(5)).toString():'not available';
+      const original=c.band?'not in original':fmt(c.mmbtu_per_unit);
+      const links=p.sources.map((u,i)=>'<a href="'+u+'" target="_blank" rel="noopener">Source '+(i+1)+'</a>').join(' · ');
       card.innerHTML = `
         <h3>${c.name.replace(/\n/g, ' ')}</h3>
         <p><strong>Quoted unit:</strong> ${c.unit}</p>
-        <p><strong>Energy content:</strong> ${c.mmbtu_per_unit.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')} MMBtu per unit</p>
+        <p><strong>Active energy:</strong> ${fmt(energy(c))} MMBtu / ${p.unit}</p>
+        <p>Original: ${original} · HHV: ${fmt(hh)} · LHV: ${fmt(ll)}</p>
+        <p><strong>Basis:</strong> ${p.basis}</p>
+        <p><strong>${p.status}:</strong> ${p.method}</p>
+        <p>${p.density_note||''} ${links}</p>
         <p><strong>Markers:</strong> ${nominalMarkers || '—'}</p>
         <p><strong>Notes:</strong> ${c.notes || '—'}</p>
       `;
@@ -304,14 +328,15 @@
       <div><strong>Inner band:</strong> ${formatEnergy(r.innerMin)} to ${formatEnergy(r.innerMax)}</div>
       <div><strong>Price-only:</strong> ${formatEnergy(r.priceMin)} to ${formatEnergy(r.priceMax)}</div>
       <div><strong>Outer band:</strong> ${formatEnergy(r.outerMin)} to ${formatEnergy(r.outerMax)}</div>
-      <div class="muted" style="margin-top:0.4rem;">${msw.band.explanation}</div>
+      <div class="muted" style="margin-top:0.4rem;">${basis==='LHV'?'LHV envelope at fixed scenario moisture and hydrogen; HHV bounds converted without changing price.':'HHV envelope at entered HHV bounds.'}</div>
     `;
   }
 
   function bindControls() {
     let msw = waste();
     document.getElementById('wasteSelect').addEventListener('change',()=>{msw=waste();loadValues(msw);renderMswSummary()});
-    document.getElementById('viewSelect').addEventListener('change',e=>{view=e.target.value;render()});
+    document.getElementById('viewSelect').addEventListener('change',e=>{view=e.target.value;setBasis(view==='historical'?'legacy':'HHV');render()});
+    document.getElementById('basisSelect').addEventListener('change',e=>{setBasis(e.target.value);render()});
     document.getElementById('jumpWaste').addEventListener('click',()=>document.querySelector('.sidebar').scrollIntoView({behavior:'smooth'}));
     const ids = {
       msw_price_nominal: 'price_native_nominal',
@@ -329,6 +354,8 @@
       document.getElementById('msw_hhv_nominal').value = source.band.mmbtu_per_unit_nominal;
       document.getElementById('msw_hhv_low').value = source.band.mmbtu_per_unit_low;
       document.getElementById('msw_hhv_high').value = source.band.mmbtu_per_unit_high;
+      document.getElementById('wasteMoisture').value=Number((source.band.moisture_wet*100).toFixed(4));
+      document.getElementById('wasteHydrogen').value=Number((source.band.hydrogen_dry*100).toFixed(4));
     }
 
     loadValues(msw);
@@ -342,6 +369,9 @@
         }
         next[field] = Number(raw);
       }
+      const moisture=document.getElementById('wasteMoisture').value, hydrogen=document.getElementById('wasteHydrogen').value;
+      if(moisture.trim()===''||hydrogen.trim()===''){alert('Enter moisture and dry hydrogen.');return;}
+      next.moisture_wet=Number(moisture)/100;next.hydrogen_dry=Number(hydrogen)/100;
       if (!valid(next)) {
         alert('Use positive heating values and ordered low, nominal and high bounds within the display range.'); return;
       }
@@ -350,7 +380,7 @@
       if (msw.markers && msw.markers[0]) {
         msw.markers[0].native_price = msw.band.price_native_nominal;
       }
-      saveLocal(); render();
+      saveLocal(); setBasis(basis); render();
     });
 
     document.getElementById('resetMswBtn').addEventListener('click', () => {
@@ -363,7 +393,7 @@
     });
 
     document.getElementById('downloadJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({...data,property_database_version:properties.version,display_basis:basis,active_energy_by_commodity:Object.fromEntries(data.commodities.map(c=>[c.id,energy(c)]))}, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
