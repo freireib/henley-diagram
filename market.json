@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checked_at": "2026-12-13",
+  "checked_at": "2026-12-14T05:39:47+00:00",
   "records": {
     "natural_gas": {
       "series": "DHHNGSP",
@@ -13,7 +13,7 @@
       "price": 3.09,
       "date": "2026-12-08",
       "url": "https://fred.stlouisfed.org/series/DHHNGSP",
-      "status": "verified initial snapshot"
+      "status": "fetch failed"
     },
     "crude_oil": {
       "series": "DCOILWTICO",
@@ -26,7 +26,7 @@
       "price": 84.21,
       "date": "2026-12-08",
       "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
-      "status": "verified initial snapshot"
+      "status": "fetch failed"
     },
     "gasoline": {
       "series": "GASREGW",
@@ -39,20 +39,20 @@
       "price": 3.464,
       "date": "2026-12-07",
       "url": "https://fred.stlouisfed.org/series/GASREGW",
-      "status": "verified initial snapshot"
+      "status": "fetch failed"
     },
     "electricity": {
       "series": "APU000072610",
       "name": "US urban household retail, taxes included",
       "source": "BLS via FRED",
       "frequency": "monthly",
-      "unit": "¢/kWh",
+      "unit": "\u00a2/kWh",
       "multiplier": 100,
       "max_age_days": 75,
       "price": 19.4,
       "date": "2026-11-01",
       "url": "https://fred.stlouisfed.org/series/APU000072610",
-      "status": "verified initial snapshot"
+      "status": "fetch failed"
     }
   }
 }
