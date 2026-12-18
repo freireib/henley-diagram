@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "checked_at": "2026-12-17",
+  "checked_at": "2026-12-18T19:44:04+00:00",
   "records": {
     "natural_gas": {
       "series": "DHHNGSP",
@@ -58,7 +58,7 @@
       "name": "US urban household retail, taxes included",
       "source": "BLS via FRED",
       "frequency": "monthly",
-      "unit": "¢/kWh",
+      "unit": "\u00a2/kWh",
       "multiplier": 100,
       "max_age_days": 75,
       "price": 19.4,
@@ -85,7 +85,7 @@
       "price": 0.935,
       "date": "2026-12-15",
       "url": "https://www.eia.gov/dnav/pet/hist/eer_epllpa_pf4_y44mb_dpgD.htm",
-      "status": "verified snapshot"
+      "status": "retrieved"
     },
     "diesel": {
       "commodity_id": "diesel",
@@ -102,7 +102,7 @@
       "price": 2.968,
       "date": "2026-12-15",
       "url": "https://www.eia.gov/dnav/pet/hist/EER_EPD2DXL0_PF4_RGC_DPGD.htm",
-      "status": "verified snapshot"
+      "status": "retrieved"
     },
     "coal": {
       "commodity_id": "coal",
@@ -119,10 +119,10 @@
       "price": 54.69668724806813,
       "date": "2026-09-01",
       "url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_4_02",
-      "status": "verified snapshot",
+      "status": "retrieved",
       "hhv": 21.113040430602357,
       "lhv": 20.05738840907224,
-      "note": "50-state electric utility receipts, mixed coal ranks. $49.62/short ton and 458,150 billion Btu / 23,920 thousand short tons; price and energy converted to metric tonne. LHV estimated at 95% of HHV."
+      "note": "49.62 USD/short ton and 458150 billion Btu / 23920 thousand short tons; both converted to metric tonne. LHV estimated at 95% of HHV. Mixed coal ranks; utility receipts."
     },
     "electricity_industrial": {
       "commodity_id": "electricity",
@@ -131,7 +131,7 @@
       "name": "US industrial electricity average revenue per kWh",
       "source": "EIA Electric Power Monthly Table ES1.A",
       "frequency": "monthly",
-      "unit": "¢/kWh",
+      "unit": "\u00a2/kWh",
       "max_age_days": 105,
       "adapter": "eia_industrial",
       "series": "electricity_industrial",
@@ -139,7 +139,7 @@
       "price": 9.52,
       "date": "2026-09-01",
       "url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_es1a",
-      "status": "verified snapshot"
+      "status": "retrieved"
     },
     "corn": {
       "commodity_id": "corn",
@@ -192,8 +192,8 @@
       "multiplier": 1,
       "price": 255.31,
       "date": "2026-09-01",
-      "url": "https://www.eia.gov/biofuels/biomass/?month=09&year=2026",
-      "status": "verified snapshot",
+      "url": "https://www.eia.gov/biofuels/biomass/",
+      "status": "retrieved",
       "note": "Average includes wholesale and retail, all reported densified biomass product types; nominal wood pellet properties estimated."
     },
     "methanol": {
@@ -212,7 +212,7 @@
       "date": "2026-12-01",
       "url": "https://www.methanex.com/our-products/about-methanol/pricing/",
       "status": "verified snapshot",
-      "note": "Valid Dec 1–31, 2026, posted Nov 23. Not a net realized contract price."
+      "note": "Valid Dec 1\u201331, 2026, posted Nov 23. Not a net realized contract price."
     },
     "coke": {
       "commodity_id": "coke",
@@ -230,13 +230,13 @@
       "date": "2026-06-30",
       "url": "https://www.eia.gov/coal/production/quarterly/pdf/t17p01p1.pdf#page=1",
       "status": "verified snapshot",
-      "note": "April–June 2026, preliminary. Export mix may differ from blast furnace coke; not delivered price."
+      "note": "April\u2013June 2026, preliminary. Export mix may differ from blast furnace coke; not delivered price."
     },
     "biodiesel": {
       "commodity_id": "biodiesel",
       "kind": "retail",
       "label": "Retail",
-      "name": "US retail B99–B100 survey average",
+      "name": "US retail B99\u2013B100 survey average",
       "source": "DOE AFDC Alternative Fuel Price Report July 2026",
       "frequency": "quarterly",
       "unit": "$/gal",
@@ -285,7 +285,7 @@
       "status": "published study reference",
       "low": 5,
       "high": 7,
-      "note": "Midpoint of DOE reported $5–7/kg 2023 status estimate (2024 plan); not current market quotation."
+      "note": "Midpoint of DOE reported $5\u20137/kg 2023 status estimate (2024 plan); not current market quotation."
     },
     "hydrogen_retail": {
       "commodity_id": "hydrogen_retail",
@@ -303,7 +303,7 @@
       "date": "2026-07-15",
       "url": "https://afdc.energy.gov/files/u/publication/alternative-fuel-price-report-july-2026#page=6",
       "status": "verified snapshot",
-      "note": "Survey $27.44/GGE; DOE treats 1 kg H₂ as approximately 1 GGE. Very small survey. Retail fuel, not industrial hydrogen."
+      "note": "Survey $27.44/GGE; DOE treats 1 kg H\u2082 as approximately 1 GGE. Very small survey. Retail fuel, not industrial hydrogen."
     }
   }
 }
