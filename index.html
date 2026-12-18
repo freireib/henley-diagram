@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Henley Diagram MVP</title>
-  <link rel="stylesheet" href="style.css?v=0.5" />
+  <link rel="stylesheet" href="style.css?v=0.6" />
 </head>
 <body>
   <header class="topbar">
@@ -76,12 +76,12 @@
     <section class="mainpanel">
       <div class="card chart-card">
         <div class="chart-toolbar">
-          <label>Diagram view <select id="viewSelect"><option value="market">Latest public benchmarks</option><option value="all">All materials (historical + scenarios)</option><option value="historical">Historical reconstruction</option><option value="thermal">Thermochemical feedstocks</option></select></label>
+          <label>Diagram view <select id="viewSelect"><option value="market">Latest public benchmarks</option><option value="all">Original materials + scenarios</option><option value="historical">Historical reconstruction</option><option value="thermal">Thermochemical benchmarks</option></select></label>
           <label>Energy basis <select id="basisSelect"><option value="HHV" selected>Reference HHV</option><option value="LHV">Reference LHV (some estimates)</option><option value="legacy">Original chart factors</option></select></label>
           <button id="jumpWaste" class="secondary">Waste controls</button>
           <button id="jumpFeed" class="secondary">Feedstock model</button>
           <div id="marketStatus" class="small muted" role="status">Historical prices + illustrative waste scenarios · scroll horizontally</div>
-          <button id="refreshMarket" class="secondary" hidden>Refresh benchmarks</button>
+          <button id="refreshMarket" class="secondary" hidden>Refresh available feeds</button>
           <div class="legend">
             <span class="legend-item"><span class="swatch swatch-fossil"></span> Fossil / petrochemical</span>
             <span class="legend-item"><span class="swatch swatch-biomass"></span> Biomass / biofuels</span>
@@ -94,6 +94,11 @@
           <div class="option-actions"><button type="button" id="selectAllColumns" class="secondary">All</button><button type="button" id="selectNoColumns" class="secondary">None</button><button type="button" id="selectPricedColumns" class="secondary">With prices</button><button type="button" id="resetColumns" class="secondary">Preset</button></div>
           <div id="columnChecks" class="column-checks"></div>
           <p class="small muted">Selections are saved separately for each diagram view. Unavailable market benchmarks are marked “No price”.</p>
+        </details>
+        <details class="chart-options" id="priceKindOptions">
+          <summary>Price types</summary>
+          <div class="column-checks" id="priceKindChecks"></div>
+          <p class="small muted">~ and dashed outlines indicate stale observations or failed refreshes. Hydrogen retail is an optional column; adding it expands the axis.</p>
         </details>
         <details class="chart-options" id="axisOptions">
           <summary>Vertical axis <span id="axisRange" class="muted"></span></summary>
@@ -138,18 +143,18 @@
         <button class="secondary" id="feedDownload">Download composition &amp; economics JSON</button>
       </section>
       <div class="card">
-        <h2>Commodity properties &amp; provenance</h2><p id="marketDisclaimer" class="small muted" hidden>Benchmarks have different market stages and dates. Retail prices include taxes; spot feedstock prices do not represent delivered contracts. Unavailable current prices are not substituted with historical data. Waste scenarios are not market quotations.</p><p class="small muted">Compare original ruler factors, reference HHV and LHV. Estimated values are labeled. <a href="properties.json" download>Download property database</a>.</p>
+        <h2>Commodity properties &amp; provenance</h2><p id="marketDisclaimer" class="small muted" hidden>Benchmarks have different market stages and dates. Retail prices include taxes; spot feedstock prices do not represent delivered contracts. Unavailable current prices are not substituted with historical data. Dated snapshots and modeled costs are explicitly identified; modeled costs are not transaction prices. Waste scenarios are not market quotations.</p><p class="small muted">Compare original ruler factors, reference HHV and LHV. Estimated values are labeled. <a href="properties.json" download>Download property database</a>.</p>
         <div id="commodityDetails" class="detail-grid"></div>
       </div>
     </section>
   </main>
 
-  <script src="data.js?v=0.5"></script>
-  <script src="properties.js?v=0.5"></script>
-  <script src="market.js?v=0.5"></script>
-  <script src="plot.js?v=0.5"></script>
-  <script src="feedstock.js?v=0.5"></script>
-  <script src="feedstock-ui.js?v=0.5"></script>
-  <script src="app.js?v=0.5"></script>
+  <script src="data.js?v=0.6"></script>
+  <script src="properties.js?v=0.6"></script>
+  <script src="market.js?v=0.6"></script>
+  <script src="plot.js?v=0.6"></script>
+  <script src="feedstock.js?v=0.6"></script>
+  <script src="feedstock-ui.js?v=0.6"></script>
+  <script src="app.js?v=0.6"></script>
 </body>
 </html>

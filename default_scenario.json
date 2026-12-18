@@ -11,7 +11,8 @@
       "Original commodity markers are historical reconstructions, not current prices; exact dates and heating-value conventions are not fully verified.",
       "Waste ranges are illustrative, not market quotations or statistical confidence intervals. Nominal rulers use the chosen heating value.",
       "Negative price means the processor receives money per unit of incoming material.",
-      "All price markers remain historical or illustrative. Reference properties are representative of specified material grades, not measurements of the historical transactions."
+      "Reference properties are representative grades. Market view also shows dated surveys, transaction averages, export unit values, posted references and modeled costs; none are interchangeable delivered quotations.",
+      "Historical reconstruction is preserved. New v0.6 columns appear in benchmark and thermochemical views only. H₂ retail is optional by default to preserve useful axis resolution."
     ]
   },
   "commodities": [
@@ -222,6 +223,111 @@
         }
       ],
       "notes": "Direct energy equivalence; no generation losses."
+    },
+    {
+      "id": "propane",
+      "name": "Propane",
+      "unit": "$/gal",
+      "mmbtu_per_unit": 0.09142,
+      "dollars_per_price_unit": 1,
+      "major_tick": 1,
+      "minor_tick": 0.2,
+      "group": "fossil",
+      "markers": [],
+      "notes": "US Mont Belvieu spot, not delivered LPG.",
+      "original": false
+    },
+    {
+      "id": "diesel",
+      "name": "Diesel",
+      "unit": "$/gal",
+      "mmbtu_per_unit": 0.13849,
+      "dollars_per_price_unit": 1,
+      "major_tick": 1,
+      "minor_tick": 0.2,
+      "group": "fossil",
+      "markers": [],
+      "notes": "US Gulf Coast ULSD wholesale spot.",
+      "original": false
+    },
+    {
+      "id": "methanol",
+      "name": "Methanol",
+      "unit": "$/gal",
+      "mmbtu_per_unit": 0.0652,
+      "dollars_per_price_unit": 1,
+      "major_tick": 1,
+      "minor_tick": 0.2,
+      "group": "fossil",
+      "markers": [],
+      "notes": "Posted North America reference; negotiated discounts not included.",
+      "original": false
+    },
+    {
+      "id": "coke",
+      "name": "Coal coke",
+      "unit": "$/short ton",
+      "mmbtu_per_unit": 24.8,
+      "dollars_per_price_unit": 1,
+      "major_tick": 100,
+      "minor_tick": 20.0,
+      "group": "fossil",
+      "markers": [],
+      "notes": "Coal coke exports; not metallurgical grade-specific delivered contract.",
+      "original": false
+    },
+    {
+      "id": "wood_pellets",
+      "name": "Wood\npellets",
+      "unit": "$/short ton",
+      "mmbtu_per_unit": 16.0816,
+      "dollars_per_price_unit": 1,
+      "major_tick": 100,
+      "minor_tick": 20.0,
+      "group": "biomass",
+      "markers": [],
+      "notes": "Densified biomass domestic sales; representative as-received pellet energy estimate. Raw biomass remains separate.",
+      "original": false
+    },
+    {
+      "id": "biodiesel",
+      "name": "Biodiesel",
+      "unit": "$/gal",
+      "mmbtu_per_unit": 0.12796,
+      "dollars_per_price_unit": 1,
+      "major_tick": 1,
+      "minor_tick": 0.2,
+      "group": "biomass",
+      "markers": [],
+      "notes": "DOE B99–B100 retail survey; B100 energy properties.",
+      "original": false
+    },
+    {
+      "id": "hydrogen",
+      "name": "Hydrogen",
+      "unit": "$/kg",
+      "mmbtu_per_unit": 0.13451064002685936,
+      "dollars_per_price_unit": 1,
+      "major_tick": 2,
+      "minor_tick": 0.4,
+      "group": "fossil",
+      "markers": [],
+      "notes": "Modeled production cost references, not current hydrogen sale quotations.",
+      "original": false
+    },
+    {
+      "id": "hydrogen_retail",
+      "name": "H₂ retail",
+      "unit": "$/kg",
+      "mmbtu_per_unit": 0.13451064002685936,
+      "dollars_per_price_unit": 1,
+      "major_tick": 5,
+      "minor_tick": 1.0,
+      "group": "fossil",
+      "markers": [],
+      "notes": "Dispensed hydrogen survey, separate column because it changes the common vertical scale substantially.",
+      "original": false,
+      "optional_by_default": true
     },
     {
       "id": "msw",

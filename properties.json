@@ -1,6 +1,6 @@
 {
-  "version": "0.3",
-  "reviewed": "2026-12-13",
+  "version": "0.6",
+  "reviewed": "2026-12-17",
   "energy_unit": "MMBtu per native physical unit (not per cent or dollar)",
   "properties": {
     "natural_gas": {
@@ -171,6 +171,96 @@
       "regulatory_design": 11,
       "default_moisture_wet": 0.15,
       "default_hydrogen_dry": 0.06
+    },
+    "propane": {
+      "hhv": 0.09142,
+      "lhv": 0.08425,
+      "unit": "US gal",
+      "basis": "Representative liquid LPG propane.",
+      "status": "Published gross and net",
+      "method": "DOE AFDC: 91,420 and 84,250 Btu/gal.",
+      "sources": [
+        "https://afdc.energy.gov/fuels/properties"
+      ]
+    },
+    "diesel": {
+      "hhv": 0.13849,
+      "lhv": 0.128488,
+      "unit": "US gal",
+      "basis": "Representative low-sulfur petroleum diesel.",
+      "status": "Published gross and net",
+      "method": "DOE AFDC: 138,490 and 128,488 Btu/gal.",
+      "sources": [
+        "https://afdc.energy.gov/fuels/properties"
+      ]
+    },
+    "methanol": {
+      "hhv": 0.0652,
+      "lhv": 0.05725,
+      "unit": "US gal",
+      "basis": "Pure liquid methanol.",
+      "status": "Published gross and net",
+      "method": "DOE AFDC: 65,200 and 57,250 Btu/gal.",
+      "sources": [
+        "https://afdc.energy.gov/fuels/properties"
+      ]
+    },
+    "hydrogen": {
+      "hhv": 0.13451064002685936,
+      "lhv": 0.11372545794806908,
+      "unit": "kg",
+      "basis": "Pure H2; combustion heat only, excludes compression, liquefaction and delivery.",
+      "status": "Published gross and net",
+      "method": "DOE AFDC 61,013 and 51,585 Btu/lb; converted to MMBtu/kg.",
+      "sources": [
+        "https://afdc.energy.gov/fuels/properties"
+      ]
+    },
+    "hydrogen_retail": {
+      "hhv": 0.13451064002685936,
+      "lhv": 0.11372545794806908,
+      "unit": "kg",
+      "basis": "Pure H2; combustion heat only, excludes compression, liquefaction and delivery.",
+      "status": "Published gross and net",
+      "method": "DOE AFDC 61,013 and 51,585 Btu/lb; converted to MMBtu/kg.",
+      "sources": [
+        "https://afdc.energy.gov/fuels/properties"
+      ]
+    },
+    "wood_pellets": {
+      "hhv": 16.0816,
+      "lhv": 14.870468787618229,
+      "unit": "US short ton as received",
+      "basis": "Representative wood pellets: 8% moisture, 6% dry hydrogen; not measured for the monthly sales mix.",
+      "status": "Estimated gross and net",
+      "method": "EPA dry wood reference 17.48 MMBtu/short ton adjusted for 8% moisture; net also deducts vaporization of feed and combustion water.",
+      "sources": [
+        "https://www.law.cornell.edu/cfr/text/40/appendix-Table_C-1_to_subpart_C_of_part_98",
+        "https://www.pelletheat.org/assets/docs/2022/2022_PFI_Standard_Specification.pdf",
+        "https://www.eia.gov/biofuels/biomass/"
+      ]
+    },
+    "coke": {
+      "hhv": 24.8,
+      "lhv": 24.304,
+      "unit": "US short ton",
+      "basis": "Coal-derived coke; not petroleum coke.",
+      "status": "LHV estimate",
+      "method": "EIA coal coke imports/exports 24.8 MMBtu/short ton. Assumed 0.98 net/gross ratio for screening.",
+      "sources": [
+        "https://www.eia.gov/totalenergy/conversion/factors/"
+      ]
+    },
+    "biodiesel": {
+      "hhv": 0.12796,
+      "lhv": 0.11955,
+      "unit": "US gal",
+      "basis": "B100 properties used as proxy for B99–B100 retail category.",
+      "status": "Published B100 gross and net",
+      "method": "DOE AFDC: 127,960 and 119,550 Btu/gal.",
+      "sources": [
+        "https://afdc.energy.gov/fuels/properties"
+      ]
     }
   }
 }
