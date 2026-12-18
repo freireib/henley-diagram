@@ -218,7 +218,7 @@
     const isMarket=isBenchmarkView();
     document.getElementById('refreshMarket').hidden=!isMarket;
     document.getElementById('marketDisclaimer').hidden=!isMarket;
-    document.getElementById('marketStatus').textContent=isMarket?marketState+' · checked '+market.checked_at.split('T')[0]+' · dates and market stages in details. Manual observations are not automatically refreshed.':'Historical prices + illustrative waste scenarios · scroll horizontally';
+    document.getElementById('marketStatus').textContent=isMarket?marketState+' · checked '+market.checked_at.split('T')[0]+' · dates and market stages in Assumptions & sources. Manual observations are not automatically refreshed.':'Historical prices + illustrative waste scenarios · scroll horizontally';
     basisLabel.textContent = basis==='legacy'?'Original factors (waste HHV)':basis+(basis==='LHV'?' · estimates included':' · reference');
     data.meta.basis=basis;
     notesList.innerHTML = '';
@@ -386,7 +386,13 @@
 
   function renderDetails() {
     details.innerHTML = '';
-    shown().forEach(c => {
+    const plottedOnly=document.getElementById('assumptionsPlottedOnly').checked;
+    const available=candidates();
+    const items=plottedOnly?shown():available.map(c=>isBenchmarkView()?({...c,markers:marketMarkers(c)}):c);
+    const viewNames={market:'Latest public benchmarks',all:'Original materials + scenarios',historical:'Historical reconstruction',thermal:'Thermochemical benchmarks'};
+    document.getElementById('assumptionsContext').textContent=viewNames[view]+' · '+(basis==='legacy'?'Original factors':basis)+' · '+items.length+' of '+available.length+' materials. Source records remain visible when price types are filtered.';
+    if(!items.length){const message=document.createElement('p');message.className='small muted';message.textContent='No plotted columns. Uncheck Only plotted columns to see all materials in this view.';details.appendChild(message);}
+    items.forEach(c => {
       const card = document.createElement('div');
       card.className = 'detail-card';
       const records=isBenchmarkView()&&!c.band?recordsFor(c):[];
@@ -426,7 +432,29 @@
     `;
   }
 
+  // Panels stay mounted so tab navigation never discards input or chart state.
+  const tabs=['diagram','feedstock','assumptions'];
+  function showTab(name, focus=false){
+    for(const id of tabs){
+      const active=id===name, tab=document.getElementById('tab-'+id);
+      tab.setAttribute('aria-selected',String(active));
+      tab.tabIndex=active?0:-1;
+      document.getElementById('panel-'+id).hidden=!active;
+    }
+    if(focus)document.getElementById('tab-'+name).focus();
+    window.scrollTo?.({top:0,behavior:'instant'});
+  }
   function bindControls() {
+    for(const [i,name] of tabs.entries()){
+      const tab=document.getElementById('tab-'+name);
+      tab.addEventListener('click',()=>showTab(name));
+      tab.addEventListener('keydown',e=>{
+        const next=e.key==='ArrowRight'?(i+1)%tabs.length:e.key==='ArrowLeft'?(i+tabs.length-1)%tabs.length:e.key==='Home'?0:e.key==='End'?tabs.length-1:null;
+        if(next!==null){e.preventDefault();showTab(tabs[next],true);}
+      });
+    }
+    showTab('diagram');
+    document.getElementById('assumptionsPlottedOnly').addEventListener('change',renderDetails);
     document.getElementById('viewSelect').value=view;
     document.getElementById('selectAllColumns').addEventListener('click',()=>setSelected(candidates().map(c=>c.id)));
     document.getElementById('selectNoColumns').addEventListener('click',()=>setSelected([]));
@@ -449,7 +477,7 @@
     document.getElementById('wasteSelect').addEventListener('change',()=>{msw=waste();loadValues(msw);renderMswSummary()});
     document.getElementById('viewSelect').addEventListener('change',e=>{view=e.target.value;setBasis(view==='historical'?'legacy':'HHV');render();syncAxisControls()});
     document.getElementById('basisSelect').addEventListener('change',e=>{setBasis(e.target.value);render()});
-    document.getElementById('jumpWaste').addEventListener('click',()=>document.querySelector('.sidebar').scrollIntoView({behavior:'smooth'}));
+    document.getElementById('jumpWaste').addEventListener('click',()=>showTab('feedstock',true));
     const ids = {
       msw_price_nominal: 'price_native_nominal',
       msw_price_low: 'price_native_low',
@@ -471,7 +499,6 @@
     }
 
     loadValues(msw);
-    document.getElementById('jumpFeed').addEventListener('click',()=>document.getElementById('feedstockPanel').scrollIntoView({behavior:'smooth'}));
     feedUI=window.HENLEY_FEED_UI.mount({
       gate:id=>data.commodities.find(c=>c.id===id).band.price_native_nominal,
       apply:(id,c)=>{
