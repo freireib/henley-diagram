@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "checked_at": "2026-12-18T19:44:04+00:00",
+  "checked_at": "2026-12-19T19:05:49+00:00",
   "records": {
     "natural_gas": {
       "series": "DHHNGSP",
@@ -85,7 +85,7 @@
       "price": 0.935,
       "date": "2026-12-15",
       "url": "https://www.eia.gov/dnav/pet/hist/eer_epllpa_pf4_y44mb_dpgD.htm",
-      "status": "retrieved"
+      "status": "fetch failed"
     },
     "diesel": {
       "commodity_id": "diesel",
@@ -102,7 +102,7 @@
       "price": 2.968,
       "date": "2026-12-15",
       "url": "https://www.eia.gov/dnav/pet/hist/EER_EPD2DXL0_PF4_RGC_DPGD.htm",
-      "status": "retrieved"
+      "status": "fetch failed"
     },
     "coal": {
       "commodity_id": "coal",
@@ -119,7 +119,7 @@
       "price": 54.69668724806813,
       "date": "2026-09-01",
       "url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_4_02",
-      "status": "retrieved",
+      "status": "fetch failed",
       "hhv": 21.113040430602357,
       "lhv": 20.05738840907224,
       "note": "49.62 USD/short ton and 458150 billion Btu / 23920 thousand short tons; both converted to metric tonne. LHV estimated at 95% of HHV. Mixed coal ranks; utility receipts."
@@ -139,7 +139,7 @@
       "price": 9.52,
       "date": "2026-09-01",
       "url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_es1a",
-      "status": "retrieved"
+      "status": "fetch failed"
     },
     "corn": {
       "commodity_id": "corn",
@@ -193,7 +193,7 @@
       "price": 255.31,
       "date": "2026-09-01",
       "url": "https://www.eia.gov/biofuels/biomass/",
-      "status": "retrieved",
+      "status": "fetch failed",
       "note": "Average includes wholesale and retail, all reported densified biomass product types; nominal wood pellet properties estimated."
     },
     "methanol": {
