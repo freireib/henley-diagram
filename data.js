@@ -12,7 +12,7 @@ window.HENLEY_DATA = {
       "Waste ranges are illustrative, not market quotations or statistical confidence intervals. Nominal rulers use the chosen heating value.",
       "Negative price means the processor receives money per unit of incoming material.",
       "Reference properties are representative grades. Market view also shows dated surveys, transaction averages, export unit values, posted references and modeled costs; none are interchangeable delivered quotations.",
-      "Historical reconstruction is preserved. New v0.6 columns appear in benchmark and thermochemical views only. H₂ retail is optional by default to preserve useful axis resolution."
+      "Historical reconstruction is preserved. New benchmark columns appear in market-based views only. H₂ retail is optional by default to preserve useful axis resolution."
     ]
   },
   "commodities": [
@@ -117,6 +117,19 @@ window.HENLEY_DATA = {
       "notes": "Reconstructed chart slope; source chart appears to contain a 2000/1200 labeling inconsistency."
     },
     {
+      "id": "coal_6000",
+      "name": "Coal 6000",
+      "unit": "$/tonne",
+      "mmbtu_per_unit": 25.046316829837387,
+      "dollars_per_price_unit": 1,
+      "major_tick": 20,
+      "minor_tick": 5,
+      "group": "fossil",
+      "markers": [],
+      "notes": "Imported/export thermal coal benchmark quality 6000 kcal/kg NAR. Separate ruler from mixed US utility receipts.",
+      "original": false
+    },
+    {
       "id": "crude_oil",
       "name": "Crude",
       "unit": "$/bbl",
@@ -133,6 +146,19 @@ window.HENLEY_DATA = {
         }
       ],
       "notes": "Reconstructed chart slope."
+    },
+    {
+      "id": "naphtha",
+      "name": "Naphtha",
+      "unit": "$/bbl",
+      "mmbtu_per_unit": 5.248,
+      "dollars_per_price_unit": 1,
+      "major_tick": 20,
+      "minor_tick": 5,
+      "group": "fossil",
+      "markers": [],
+      "notes": "Petrochemical naphtha, Japan CIF import benchmark; composition and energy vary.",
+      "original": false
     },
     {
       "id": "gasoline",

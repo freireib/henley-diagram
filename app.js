@@ -9,10 +9,10 @@
   let feedUI=null;
   const plot=window.HENLEY_PLOT;
   const prefsKey='henley-chart-options-v1';
-  let prefs={columns:{},axes:{},priceKinds:null};
-  try {const saved=JSON.parse(localStorage.getItem(prefsKey)||'null');if(saved&&typeof saved==='object'){prefs.columns=saved.columns&&typeof saved.columns==='object'?saved.columns:{};prefs.axes=saved.axes&&typeof saved.axes==='object'?saved.axes:{};prefs.priceKinds=Array.isArray(saved.priceKinds)?saved.priceKinds:null;}}catch(e){}
+  let prefs={columns:{},axes:{},priceKinds:null,regions:null};
+  try {const saved=JSON.parse(localStorage.getItem(prefsKey)||'null');if(saved&&typeof saved==='object'){prefs.columns=saved.columns&&typeof saved.columns==='object'?saved.columns:{};prefs.axes=saved.axes&&typeof saved.axes==='object'?saved.axes:{};prefs.priceKinds=Array.isArray(saved.priceKinds)?saved.priceKinds:null;prefs.regions=Array.isArray(saved.regions)?saved.regions:null;}}catch(e){}
   function savePrefs(){try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch(e){}}
-  const thermalIds=['natural_gas','coal','crude_oil','biomass','electricity','msw','rdf','propane','diesel','methanol','coke','wood_pellets','hydrogen'];
+  const thermalIds=['natural_gas','coal','crude_oil','biomass','electricity','msw','rdf','propane','diesel','methanol','coke','wood_pellets','hydrogen','naphtha','coal_6000'];
   function isBenchmarkView(){return view==='market'||view==='thermal';}
   function candidates(){return data.commodities.filter(c=>isBenchmarkView()||(c.original!==false&&(view!=='historical'||c.group!=='waste')));}
   function preset(){return candidates().filter(c=>!c.optional_by_default&&(view!=='thermal'||thermalIds.includes(c.id))).map(c=>c.id);}
@@ -21,6 +21,15 @@
   if(Array.isArray(prefs.columns.market)&&oldIds.every(id=>prefs.columns.market.includes(id))&&!prefs.columns.market.some(id=>!oldIds.includes(id))){
     prefs.columns.market=preset();savePrefs();
   }
+  // Existing full v0.6/0.7 presets receive new columns; custom selections stay custom.
+  const newColumns=['naphtha','coal_6000'];
+  for(const key of ['market','thermal']){
+    const prev=data.commodities.filter(c=>!c.optional_by_default&&!newColumns.includes(c.id)&&(key==='market'||thermalIds.includes(c.id))).map(c=>c.id);
+    if(Array.isArray(prefs.columns[key])&&prefs.columns[key].length===prev.length&&prev.every(id=>prefs.columns[key].includes(id))){
+      prefs.columns[key]=[...prefs.columns[key],...newColumns];savePrefs();
+    }
+  }
+  if(Array.isArray(prefs.priceKinds)&&['spot','transaction','quote','export','posted','retail','modeled'].every(k=>prefs.priceKinds.includes(k))&&!prefs.priceKinds.includes('import')){prefs.priceKinds.push('import');savePrefs();}
   function selected(){return new Set(Array.isArray(prefs.columns[view])?prefs.columns[view]:preset());}
   function setSelected(ids){prefs.columns[view]=Array.from(ids);savePrefs();render();}
   function manualAxis(){const a=prefs.axes[view];return a&&plot.validManual(a.min,a.max)?a:null;}
@@ -49,6 +58,18 @@
   let market=marketAPI.seed, marketState='Bundled dated observations';
   const recordsFor=c=>marketAPI.forCommodity(market,c.id);
   const chosenKinds=()=>new Set(prefs.priceKinds??Object.keys(marketAPI.kinds));
+  const regions=[...new Set(marketAPI.config.map(s=>s.region))].sort();
+  const chosenRegions=()=>new Set(prefs.regions??regions);
+  function refreshRegionControls(){
+    const list=document.getElementById('regionChecks');list.innerHTML='';
+    const selected=chosenRegions();
+    for(const region of regions){
+      const row=document.createElement('label');row.className='column-choice';
+      const box=document.createElement('input');box.type='checkbox';box.value=region;box.checked=selected.has(region);
+      box.addEventListener('change',()=>{const next=chosenRegions();if(box.checked)next.add(region);else next.delete(region);prefs.regions=[...next];savePrefs();render()});
+      const name=document.createElement('span');name.textContent=region;row.append(box,name);list.appendChild(row);
+    }
+  }
   const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
   const safeURL=value=>{try{const u=new URL(value);return u.protocol==='https:'?escapeHTML(u.href):'#';}catch(e){return '#';}};
   function refreshKindControls(){
@@ -72,8 +93,8 @@
   theme();
   function marketMarkers(c){
     if(c.band||!isBenchmarkView())return c.markers;
-    return recordsFor(c).filter(r=>chosenKinds().has(r.kind)).map(r=>({
-      label:r.label+' · '+r.name+' · '+r.date+' · '+marketAPI.statusText(r),
+    return recordsFor(c).filter(r=>chosenKinds().has(r.kind)&&chosenRegions().has(r.region)).map(r=>({
+      label:r.label+' · '+r.name+' · '+r.location+' · '+r.date+' · '+marketAPI.statusText(r),
       short:r.label==='Electrolysis midpoint'?'Electrol.':r.label==='Iowa midpoint'?'Iowa mid':r.label==='Utility receipts'?'Utility':r.label==='Domestic sales'?'Domestic':r.label,
       native_price:r.price,color:marketAPI.kinds[r.kind].color,kind:r.kind,stale:marketAPI.stale(r)
     }));
@@ -175,6 +196,8 @@
     return value.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
   }
 
+  function formatMarketPrice(value){return Number(value.toFixed(3)).toString();}
+
   function formatEnergy(value) {
     return `${value.toFixed(2).replace(/\.00$/, '')} $/MMBtu`;
   }
@@ -229,7 +252,7 @@
     });
 
     const commodities = shown(); adjustAxis(commodities);
-    refreshColumnControls();refreshKindControls();
+    refreshColumnControls();refreshKindControls();refreshRegionControls();
     const W_LEFT = 78;
     const W_COL = 118;
     const W_RIGHT = 40;
@@ -356,26 +379,35 @@
       addText(svg, cx, TOP + PLOT_H + 28, c.name, { 'font-size': 12, 'text-anchor': 'middle', fill: getCssVar('--chart-text') });
 
       // markers
-      (c.markers || []).forEach((m, idx) => {
+      const markerPrices=c.markers||[];
+      // Keep exact price anchors on the axis; distribute only the label positions.
+      const markerYs=markerPrices.map(m=>Math.max(TOP,Math.min(TOP+PLOT_H,y(nativeToEnergy(m.native_price,c)))));
+      const labelYs=isBenchmarkView()&&!c.band?plot.spreadLabels(markerYs,TOP+9,TOP+PLOT_H-9,21):markerYs;
+      markerPrices.forEach((m, idx) => {
         const val=nativeToEnergy(m.native_price,c);
         const above=val>data.meta.y_max,below=val<data.meta.y_min;
-        const yy = Math.max(TOP,Math.min(TOP+PLOT_H,y(val)));
+        const anchorY=markerYs[idx],yy=labelYs[idx];
         const mx = x + 4;
-        const longLabel=(m.short?m.short+' ':'')+formatNative(m.native_price,c);
-        const safeLabel=longLabel.length>15?formatNative(m.native_price,c):longLabel;
+        const priceText=isBenchmarkView()&&!c.band?formatMarketPrice(m.native_price):formatNative(m.native_price,c);
+        const longLabel=(m.short?m.short+' ':'')+priceText;
+        const safeLabel=isBenchmarkView()?longLabel:(longLabel.length>15?formatNative(m.native_price,c):longLabel);
         const label=(above?'↑ ':below?'↓ ':'')+(m.stale?'~':'')+safeLabel;
         const tagW = Math.max(39,Math.min(W_COL-9, label.length*6.6+15));
         const tagH = 18;
+        if(Math.abs(anchorY-yy)>1){
+          svg.appendChild(makeSvg('line',{x1:mx,y1:anchorY,x2:mx+10,y2:yy,stroke:getCssVar('--chart-text'),'stroke-width':1,'stroke-opacity':.7}));
+          svg.appendChild(makeSvg('circle',{cx:mx,cy:anchorY,r:2.2,fill:getCssVar('--chart-text')}));
+        }
         const points = [
-          [mx, yy],
+          [mx+ (Math.abs(anchorY-yy)>1?10:0), yy],
           [mx + 10, yy - tagH / 2],
           [mx + tagW, yy - tagH / 2],
           [mx + tagW, yy + tagH / 2],
           [mx + 10, yy + tagH / 2]
         ].map(p => p.join(',')).join(' ');
         const marker=makeSvg('polygon',{points,fill:m.color||'#e6d95c',stroke:'#7f7f5e','stroke-width':0.9,...(m.stale?{'stroke-dasharray':'3 2'}:{})});
-        const title=makeSvg('title');title.textContent=m.label+': '+formatNative(m.native_price,c)+' '+c.unit+' · '+formatEnergy(val)+(above||below?' · off scale':'');marker.appendChild(title);svg.appendChild(marker);
-        addText(svg, mx+(tagW+10)/2, yy+4, label, {'font-size':10.5,'font-weight':700,'text-anchor':'middle',fill:'#2c2c2c'});
+        const title=makeSvg('title');title.textContent=m.label+': '+priceText+' '+c.unit+' · '+formatEnergy(val)+(above||below?' · off scale':'');marker.appendChild(title);svg.appendChild(marker);
+        addText(svg, mx+(tagW+10)/2, yy+4, label, {'font-size':10.5,'font-weight':700,'text-anchor':'middle',fill:'#2c2c2c',...(label.length>14?{'font-size':Math.max(8,Math.min(10.5,(W_COL-20)/(label.length*.59)))}:{})});
       });
     });
 
@@ -390,7 +422,7 @@
     const available=candidates();
     const items=plottedOnly?shown():available.map(c=>isBenchmarkView()?({...c,markers:marketMarkers(c)}):c);
     const viewNames={market:'Latest public benchmarks',all:'Original materials + scenarios',historical:'Historical reconstruction',thermal:'Thermochemical benchmarks'};
-    document.getElementById('assumptionsContext').textContent=viewNames[view]+' · '+(basis==='legacy'?'Original factors':basis)+' · '+items.length+' of '+available.length+' materials. Source records remain visible when price types are filtered.';
+    document.getElementById('assumptionsContext').textContent=viewNames[view]+' · '+(basis==='legacy'?'Original factors':basis)+' · '+items.length+' of '+available.length+' materials. Source records remain visible when price types or regions are filtered.';
     if(!items.length){const message=document.createElement('p');message.className='small muted';message.textContent='No plotted columns. Uncheck Only plotted columns to see all materials in this view.';details.appendChild(message);}
     items.forEach(c => {
       const card = document.createElement('div');
@@ -412,8 +444,8 @@
         <p><strong>Basis:</strong> ${observedBasis?'Price-matched receipt heating value; see benchmark notes below.':p.basis}</p>
         <p><strong>${observedBasis?'Historical/reference property (not active in benchmark view)':p.status}:</strong> ${p.method}</p>
         <p>${p.density_note||''} ${links}</p>
-        <p><strong>Markers:</strong>  ${escapeHTML(nominalMarkers || (isBenchmarkView()?(records.length?'Price types filtered':'No public benchmark configured'):'—'))}</p>
-        ${records.map(r=>'<div class="benchmark-detail"><p><strong>'+escapeHTML(r.name)+'</strong>: '+formatNative(r.price,c)+' '+escapeHTML(r.unit)+(r.low!=null?' (range '+formatNative(r.low,c)+'–'+formatNative(r.high,c)+')':'')+' · '+escapeHTML(r.date)+' ('+escapeHTML(r.frequency)+')</p><p><span class="price-kind-swatch" style="background:'+marketAPI.kinds[r.kind].color+'"></span> '+marketAPI.kinds[r.kind].name+' · '+escapeHTML(marketAPI.statusText(r))+' · <a href="'+safeURL(r.url)+'" target="_blank" rel="noopener">'+escapeHTML(r.source)+'</a></p>'+(r.note?'<p>'+escapeHTML(r.note)+'</p>':'')+'</div>').join('')}
+        <p><strong>Markers:</strong>  ${escapeHTML(nominalMarkers || (isBenchmarkView()?(records.length?'Prices filtered':'No public benchmark configured'):'—'))}</p>
+        ${records.map(r=>'<div class="benchmark-detail"><p><strong>'+escapeHTML(r.name)+'</strong>: '+formatMarketPrice(r.price)+' '+escapeHTML(r.unit)+(r.low!=null?' (range '+formatMarketPrice(r.low)+'–'+formatMarketPrice(r.high)+')':'')+' · '+escapeHTML(r.date)+' ('+escapeHTML(r.frequency)+')</p><p><strong>Market:</strong> '+escapeHTML(r.location)+' · '+escapeHTML(r.region)+'</p><p><span class="price-kind-swatch" style="background:'+marketAPI.kinds[r.kind].color+'"></span> '+marketAPI.kinds[r.kind].name+' · '+escapeHTML(marketAPI.statusText(r))+' · <a href="'+safeURL(r.url)+'" target="_blank" rel="noopener">'+escapeHTML(r.source)+'</a></p>'+(r.note?'<p>'+escapeHTML(r.note)+'</p>':'')+(r.reference_url?'<p><a href="'+safeURL(r.reference_url)+'" target="_blank" rel="noopener">Conversion / corroborating source</a></p>':'')+'</div>').join('')}
         <p><strong>Notes:</strong> ${c.notes || '—'}</p>
       `;
       details.appendChild(card);
@@ -454,6 +486,7 @@
       });
     }
     showTab('diagram');
+    document.getElementById('resetRegions').addEventListener('click',()=>{prefs.regions=null;savePrefs();render()});
     document.getElementById('assumptionsPlottedOnly').addEventListener('change',renderDetails);
     document.getElementById('viewSelect').value=view;
     document.getElementById('selectAllColumns').addEventListener('click',()=>setSelected(candidates().map(c=>c.id)));

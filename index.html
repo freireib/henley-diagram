@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Henley Diagram MVP</title>
-  <link rel="stylesheet" href="style.css?v=0.7" />
+  <link rel="stylesheet" href="style.css?v=0.8" />
 </head>
 <body>
   <header class="topbar">
@@ -46,9 +46,12 @@
           <p class="small muted">Selections are saved separately for each diagram view. Unavailable market benchmarks are marked “No price”.</p>
         </details>
         <details class="chart-options" id="priceKindOptions">
-          <summary>Price types</summary>
+          <summary>Prices &amp; regions</summary>
+          <h3 class="filter-heading">Price types</h3>
           <div class="column-checks" id="priceKindChecks"></div>
-          <p class="small muted">~ and dashed outlines indicate stale observations or failed refreshes. Hydrogen retail is an optional column; adding it expands the axis.</p>
+          <div class="filter-heading-row"><h3 class="filter-heading">Market region</h3><button type="button" id="resetRegions" class="secondary">All regions</button></div>
+          <div class="column-checks" id="regionChecks"></div>
+          <p class="small muted">Market region refers to the benchmark location or crude import origin. Region filtering does not hide the waste scenarios. ~ and dashed outlines indicate stale observations or failed refreshes. Hydrogen retail is an optional column; adding it expands the axis.</p>
         </details>
         <details class="chart-options" id="axisOptions">
           <summary>Vertical axis <span id="axisRange" class="muted"></span></summary>
@@ -65,7 +68,7 @@
         <div class="chart-shell"><svg id="fixedAxis" aria-hidden="true"></svg><div class="chart-scroll">
           <svg id="chartSvg" role="img" aria-label="Henley diagram"></svg>
         </div></div>
-        <p class="small muted">Waste: narrow band = heating value only; wide band = combined price and heating value. Native rulers use nominal heating value.</p>
+        <p class="small muted">Waste: narrow band = heating value only; wide band = combined price and heating value. Native rulers use representative heating value; leader lines connect crowded labels to their exact values.</p>
       </div>
     </section>
 
@@ -162,19 +165,19 @@
       </section>
       </div>
       <div class="card">
-        <h2>Commodity properties &amp; provenance</h2><p id="marketDisclaimer" class="small muted" hidden>Benchmarks have different market stages and dates. Retail prices include taxes; spot feedstock prices do not represent delivered contracts. Unavailable current prices are not substituted with historical data. Dated snapshots and modeled costs are explicitly identified; modeled costs are not transaction prices. Waste scenarios are not market quotations.</p><p class="small muted">Compare original ruler factors, reference HHV and LHV. Estimated values are labeled. <a href="properties.json" download>Download property database</a>.</p>
+        <h2>Commodity properties &amp; provenance</h2><p id="marketDisclaimer" class="small muted" hidden>Benchmarks have different market stages and dates. Retail prices include taxes; spot feedstock prices do not represent delivered contracts. Unavailable current prices are not substituted with historical data. Dated snapshots and modeled costs are explicitly identified; modeled costs are not transaction prices. Waste scenarios are not market quotations. Crude landed costs are US import costs by origin, not local spot prices. Shared commodity rulers use representative energy content; grades and actual heat content vary. Regional price gaps also reflect timing, transport, grade and market stage.</p><p class="small muted">Compare original ruler factors, reference HHV and LHV. Estimated values are labeled. <a href="properties.json" download>Download property database</a>.</p>
         <div class="source-toolbar"><p id="assumptionsContext" class="small muted"></p><label class="column-choice"><input type="checkbox" id="assumptionsPlottedOnly"> Only plotted columns</label></div>
         <div id="commodityDetails" class="detail-grid"></div>
       </div>
     </section>
   </main>
 
-  <script src="data.js?v=0.7"></script>
-  <script src="properties.js?v=0.7"></script>
-  <script src="market.js?v=0.7"></script>
-  <script src="plot.js?v=0.7"></script>
-  <script src="feedstock.js?v=0.7"></script>
-  <script src="feedstock-ui.js?v=0.7"></script>
-  <script src="app.js?v=0.7"></script>
+  <script src="data.js?v=0.8"></script>
+  <script src="properties.js?v=0.8"></script>
+  <script src="market.js?v=0.8"></script>
+  <script src="plot.js?v=0.8"></script>
+  <script src="feedstock.js?v=0.8"></script>
+  <script src="feedstock-ui.js?v=0.8"></script>
+  <script src="app.js?v=0.8"></script>
 </body>
 </html>

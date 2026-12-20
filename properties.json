@@ -1,6 +1,6 @@
 {
-  "version": "0.6",
-  "reviewed": "2026-12-17",
+  "version": "0.8",
+  "reviewed": "2026-12-20",
   "energy_unit": "MMBtu per native physical unit (not per cent or dollar)",
   "properties": {
     "natural_gas": {
@@ -260,6 +260,28 @@
       "method": "DOE AFDC: 127,960 and 119,550 Btu/gal.",
       "sources": [
         "https://afdc.energy.gov/fuels/properties"
+      ]
+    },
+    "naphtha": {
+      "hhv": 5.248,
+      "lhv": 4.93312,
+      "unit": "42 US gal barrel",
+      "basis": "EIA petrochemical feedstock naphtha; variable hydrocarbon mix.",
+      "status": "LHV estimate",
+      "method": "EIA gross 5.248 MMBtu/bbl; net/gross assumed 0.94 (screening, not grade-specific).",
+      "sources": [
+        "https://www.eia.gov/totalenergy/conversion/factors/"
+      ]
+    },
+    "coal_6000": {
+      "hhv": 25.046316829837387,
+      "lhv": 23.794000988345516,
+      "unit": "metric tonne",
+      "basis": "6000 kcal/kg net as received (NAR); Australian series assumed NAR, South African definition explicit.",
+      "status": "HHV estimate",
+      "method": "6000 kcal/kg × 4.184 kJ/kcal = 25.104 MJ/kg; HHV inferred using LHV/HHV=0.95. Separate from US utility coal.",
+      "sources": [
+        "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf#page=3"
       ]
     }
   }

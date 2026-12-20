@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def read(name): return json.loads((ROOT/name).read_text())
 def download(url):
-    req=urllib.request.Request(url,headers={'User-Agent':'Henley-Diagram/0.6 (public benchmark refresh)'})
+    req=urllib.request.Request(url,headers={'User-Agent':'Henley-Diagram/0.8 (public benchmark refresh)'})
     with urllib.request.urlopen(req,timeout=25) as response:
         return response.read(2_000_000).decode('utf-8-sig')
 def number(value):
@@ -85,7 +85,7 @@ EIA={
 SPOT_FALLBACK={
  'DPROPANEMBTX':'https://www.eia.gov/dnav/pet/hist/eer_epllpa_pf4_y44mb_dpgD.htm',
  'DDFUELUSGULF':'https://www.eia.gov/dnav/pet/hist/EER_EPD2DXL0_PF4_RGC_DPGD.htm'}
-def parse_daily_spot(html,now):
+def parse_daily_spot(html,now,absolute_limit=100):
     page=TableText(html);best=None
     for row in page.rows:
         if len(row)<2:continue
@@ -96,22 +96,72 @@ def parse_daily_spot(html,now):
         for offset,v in enumerate(row[1:6]):
             try:
                 date=start+dt.timedelta(days=offset);price=number(v)
-                if date>now.date() or not 0<price<100:continue
+                if date>now.date() or not -absolute_limit<price<absolute_limit:continue
                 if best is None or date>best[0]:best=date,price
             except ValueError:continue
     if best is None:raise ValueError('No valid EIA daily spot observations')
     return dict(price=best[1],date=best[0].isoformat())
+def parse_monthly_row(html, label, now):
+    # EIA legacy tables list six recent month columns; unavailable W/NA/blank
+    # cells retain their positions and are never interpreted as zero.
+    rows=TableText(html).rows
+    dates=[]
+    for row in rows:
+        candidate=[(i,x) for i,x in enumerate(row) if re.fullmatch(r'[A-Za-z]{3}-[0-9]{2}',x)]
+        if len(candidate)>=2:
+            dates=[dt.datetime.strptime(x,'%b-%y').date().replace(day=1) for _,x in candidate]
+            break
+    if not dates:raise ValueError('Monthly date header not found')
+    best=None
+    for row in rows:
+        for i,x in enumerate(row):
+            if x.casefold()!=label.casefold():continue
+            values=row[i+1:i+1+len(dates)]
+            if len(values)!=len(dates):continue
+            for date,v in zip(dates,values):
+                try:price=number(v)
+                except ValueError:continue
+                if date<=now.date() and 0<price<1000 and (best is None or date>best[0]):best=date,price
+    if best is None:raise ValueError('No reported price for '+label)
+    return dict(price=best[1],date=best[0].isoformat())
+
+def parse_state_electricity(html,label):
+    page=TableText(html);date=period(page.text)
+    # State, residential current/prior, commercial current/prior, industrial current/prior...
+    row=next((r for r in page.rows if len(r)>=11 and r[0].casefold()==label.casefold()),None)
+    if not row:raise ValueError('State electricity row not found')
+    price=number(row[5])
+    if not .5<price<100:raise ValueError('Unexpected industrial electricity price')
+    return dict(price=price,date=date.isoformat())
+
+def parse_pellets_export(html):
+    page=TableText(html)
+    m=re.search(r'Exports in ('+MONTH_PATTERN+r') (20\d\d) were [\d,.]+ million tons and averaged \$([\d,.]+) per ton',page.text,re.I)
+    if not m:raise ValueError('Biomass export summary not found')
+    price=number(m.group(3))
+    if not 0<price<2000:raise ValueError('Unexpected export price')
+    return dict(price=price,date=dt.date(int(m.group(2)),MONTHS[m.group(1).capitalize()],1).isoformat())
+
 def latest(spec, now):
     method=spec.get('adapter','fred')
+    history=spec.get('history_url')
+    if method=='eia_monthly_row':return dict(parse_monthly_row(download(history),spec['series_row'],now),url=history)
+    if method=='eia_state_electricity':return dict(parse_state_electricity(download(history),spec['series_row']),url=history)
+    if method=='eia_pellets_export':
+        u='https://www.eia.gov/biofuels/biomass/'
+        return dict(parse_pellets_export(download(u)),url=u)
+    if method=='eia_daily':
+        return dict(parse_daily_spot(download(history),now,1000 if spec['unit']=='$/bbl' else 100),url=history)
     if method=='fred':
-        if spec['series'] not in SPOT_FALLBACK:return latest_fred(spec,now)
+        history=history or SPOT_FALLBACK.get(spec['series'])
+        if not history:return latest_fred(spec,now)
         # Both are public EIA observations. Try each; select the newest valid date.
         alternatives=[]
         try:alternatives.append(latest_fred(spec,now))
         except Exception as e:print(spec['id'],'FRED:',type(e).__name__,str(e))
         try:
-            u=SPOT_FALLBACK[spec['series']]
-            alternatives.append(dict(parse_daily_spot(download(u),now),url=u))
+            u=history
+            alternatives.append(dict(parse_daily_spot(download(u),now,1000 if spec['unit']=='$/bbl' else 100),url=u))
         except Exception as e:print(spec['id'],'EIA:',type(e).__name__,str(e))
         if not alternatives:raise ValueError('Both FRED and direct EIA failed')
         return max(alternatives,key=lambda r:r['date'])

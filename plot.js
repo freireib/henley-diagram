@@ -35,5 +35,27 @@ function nativeTicks(min,max,preferred){
   return {major:ticks(min,max,major),minor:ticks(min,max,major/5)};
 }
 function validManual(min,max){return Number.isFinite(min)&&Number.isFinite(max)&&Math.abs(min)<=1e12&&Math.abs(max)<=1e12&&max-min>=.01;}
-const api={niceStep,axisBounds,ticks,nativeTicks,validManual};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HENLEY_PLOT=api;
+function spreadLabels(ys,min,max,gap){
+  if(!ys.length)return [];
+  const targets=ys.map((y,i)=>({y:Math.max(min,Math.min(max,y)),i})).sort((a,b)=>a.y-b.y||a.i-b.i);
+  const step=Math.min(gap,(max-min)/Math.max(1,targets.length-1));
+  // Isotonic regression of y[j] - j*step centers each collision cluster
+  // around its actual prices while ensuring the label gaps and plot bounds.
+  const blocks=[];
+  for(let j=0;j<targets.length;j++){
+    blocks.push({first:j,last:j,sum:targets[j].y-j*step,n:1});
+    while(blocks.length>1){
+      const b=blocks[blocks.length-1],a=blocks[blocks.length-2];
+      if(a.sum/a.n<=b.sum/b.n)break;
+      blocks.pop();a.last=b.last;a.sum+=b.sum;a.n+=b.n;
+    }
+  }
+  const result=[],upper=max-(targets.length-1)*step;
+  for(const b of blocks){
+    const base=Math.max(min,Math.min(upper,b.sum/b.n));
+    for(let j=b.first;j<=b.last;j++)result[targets[j].i]=base+j*step;
+  }
+  return result;
+}
+const api={niceStep,axisBounds,ticks,nativeTicks,validManual,spreadLabels};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HENLEY_PLOT=api;
 })(typeof window!=='undefined'?window:globalThis);
