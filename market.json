@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "checked_at": "2026-12-20",
+  "checked_at": "2026-12-21T22:35:21+00:00",
   "records": {
     "natural_gas": {
       "series": "DHHNGSP",
@@ -13,7 +13,7 @@
       "price": 3.29,
       "date": "2026-12-15",
       "url": "https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "adapter": "fred",
       "kind": "spot",
       "commodity_id": "natural_gas",
@@ -33,7 +33,7 @@
       "price": 83.67,
       "date": "2026-12-17",
       "url": "https://www.eia.gov/petroleum/prices/table.php?period=D&show_by=12_series&table_key=PET_PRI_SPT_S1_D",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "adapter": "fred",
       "kind": "spot",
       "commodity_id": "crude_oil",
@@ -54,7 +54,7 @@
       "price": 3.393,
       "date": "2026-12-14",
       "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=w&n=pet&s=emm_epmr_pte_nus_dpg",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "adapter": "fred",
       "kind": "retail",
       "commodity_id": "gasoline",
@@ -67,7 +67,7 @@
       "name": "US urban household retail, taxes included",
       "source": "BLS via FRED",
       "frequency": "monthly",
-      "unit": "¢/kWh",
+      "unit": "\u00a2/kWh",
       "multiplier": 100,
       "max_age_days": 75,
       "price": 19.4,
@@ -115,7 +115,7 @@
       "price": 3.118,
       "date": "2026-12-16",
       "url": "https://www.eia.gov/petroleum/prices/table.php?period=D&show_by=12_series&table_key=PET_PRI_SPT_S1_D",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "region": "United States",
       "location": "US Gulf Coast"
     },
@@ -148,7 +148,7 @@
       "name": "US industrial electricity average revenue per kWh",
       "source": "EIA Electric Power Monthly Table ES1.A",
       "frequency": "monthly",
-      "unit": "¢/kWh",
+      "unit": "\u00a2/kWh",
       "max_age_days": 105,
       "adapter": "eia_industrial",
       "series": "electricity_industrial",
@@ -237,7 +237,7 @@
       "date": "2026-12-01",
       "url": "https://www.methanex.com/our-products/about-methanol/pricing/",
       "status": "verified snapshot",
-      "note": "Valid Dec 1–31, 2026, posted Nov 23. Not a net realized contract price.",
+      "note": "Valid Dec 1\u201331, 2026, posted Nov 23. Not a net realized contract price.",
       "region": "United States",
       "location": "North America, US Gulf Coast"
     },
@@ -257,7 +257,7 @@
       "date": "2026-06-30",
       "url": "https://www.eia.gov/coal/production/quarterly/pdf/t17p01p1.pdf#page=1",
       "status": "verified snapshot",
-      "note": "April–June 2026, preliminary. Export mix may differ from blast furnace coke; not delivered price.",
+      "note": "April\u2013June 2026, preliminary. Export mix may differ from blast furnace coke; not delivered price.",
       "region": "United States",
       "location": "US exports, all destinations"
     },
@@ -265,7 +265,7 @@
       "commodity_id": "biodiesel",
       "kind": "retail",
       "label": "Retail",
-      "name": "US retail B99–B100 survey average",
+      "name": "US retail B99\u2013B100 survey average",
       "source": "DOE AFDC Alternative Fuel Price Report July 2026",
       "frequency": "quarterly",
       "unit": "$/gal",
@@ -318,7 +318,7 @@
       "status": "published study reference",
       "low": 5,
       "high": 7,
-      "note": "Midpoint of DOE reported $5–7/kg 2023 status estimate (2024 plan); not current market quotation.",
+      "note": "Midpoint of DOE reported $5\u20137/kg 2023 status estimate (2024 plan); not current market quotation.",
       "region": "United States",
       "location": "United States, modeled production"
     },
@@ -338,7 +338,7 @@
       "date": "2026-07-15",
       "url": "https://afdc.energy.gov/files/u/publication/alternative-fuel-price-report-july-2026#page=6",
       "status": "verified snapshot",
-      "note": "Survey $27.44/GGE; DOE treats 1 kg H₂ as approximately 1 GGE. Very small survey. Retail fuel, not industrial hydrogen.",
+      "note": "Survey $27.44/GGE; DOE treats 1 kg H\u2082 as approximately 1 GGE. Very small survey. Retail fuel, not industrial hydrogen.",
       "region": "United States",
       "location": "United States, stations"
     },
@@ -360,7 +360,7 @@
       "date": "2026-12-17",
       "price": 92.59,
       "url": "https://www.eia.gov/petroleum/prices/table.php?period=D&show_by=12_series&table_key=PET_PRI_SPT_S1_D",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "Light sweet crude benchmark; generic crude ruler heating value."
     },
     "crude_dubai": {
@@ -381,7 +381,7 @@
       "price": 90.2,
       "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf#page=1",
       "status": "verified snapshot",
-      "note": "32° API Gulf benchmark; monthly average, not a Saudi contract price."
+      "note": "32\u00b0 API Gulf benchmark; monthly average, not a Saudi contract price."
     },
     "crude_texas": {
       "commodity_id": "crude_oil",
@@ -402,7 +402,7 @@
       "date": "2026-09-01",
       "price": 96.72,
       "url": "https://www.eia.gov/dnav/pet/PET_PRI_DFP1_K_M.htm",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "First purchase from producers; different market stage from Cushing spot and US-landed imports."
     },
     "crude_saudi": {
@@ -418,13 +418,13 @@
       "adapter": "eia_monthly_row",
       "series": "crude_saudi",
       "region": "Middle East",
-      "location": "Saudi Arabia → United States",
+      "location": "Saudi Arabia \u2192 United States",
       "history_url": "https://www.eia.gov/dnav/pet/PET_PRI_LAND1_K_M.htm",
       "series_row": "Saudi Arabia",
       "date": "2026-08-01",
       "price": 87.29,
       "url": "https://www.eia.gov/dnav/pet/PET_PRI_LAND1_K_M.htm",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "US landed import cost by origin; includes delivery to the US, grade mix varies. Not domestic spot or official selling price. September withheld, last disclosed August observation."
     },
     "crude_colombia": {
@@ -440,13 +440,13 @@
       "adapter": "eia_monthly_row",
       "series": "crude_colombia",
       "region": "Latin America",
-      "location": "Colombia → United States",
+      "location": "Colombia \u2192 United States",
       "history_url": "https://www.eia.gov/dnav/pet/PET_PRI_LAND1_K_M.htm",
       "series_row": "Colombia",
       "date": "2026-09-01",
       "price": 92.9,
       "url": "https://www.eia.gov/dnav/pet/PET_PRI_LAND1_K_M.htm",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "US landed import cost by origin; includes delivery to the US, grade mix varies. Not domestic spot or official selling price. Recent data preliminary."
     },
     "crude_venezuela": {
@@ -462,13 +462,13 @@
       "adapter": "eia_monthly_row",
       "series": "crude_venezuela",
       "region": "Latin America",
-      "location": "Venezuela → United States",
+      "location": "Venezuela \u2192 United States",
       "history_url": "https://www.eia.gov/dnav/pet/PET_PRI_LAND1_K_M.htm",
       "series_row": "Venezuela",
       "date": "2026-09-01",
       "price": 86.5,
       "url": "https://www.eia.gov/dnav/pet/PET_PRI_LAND1_K_M.htm",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "US landed import cost by origin; includes delivery to the US, grade mix varies. Not domestic spot or official selling price. Recent data preliminary."
     },
     "crude_canada": {
@@ -484,13 +484,13 @@
       "adapter": "eia_monthly_row",
       "series": "crude_canada",
       "region": "Canada",
-      "location": "Canada → United States",
+      "location": "Canada \u2192 United States",
       "history_url": "https://www.eia.gov/dnav/pet/PET_PRI_LAND1_K_M.htm",
       "series_row": "Canada",
       "date": "2026-09-01",
       "price": 84.65,
       "url": "https://www.eia.gov/dnav/pet/PET_PRI_LAND1_K_M.htm",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "US landed import cost by origin; includes delivery to the US, grade mix varies. Not domestic spot or official selling price. Recent data preliminary."
     },
     "crude_mexico": {
@@ -506,13 +506,13 @@
       "adapter": "eia_monthly_row",
       "series": "crude_mexico",
       "region": "Latin America",
-      "location": "Mexico → United States",
+      "location": "Mexico \u2192 United States",
       "history_url": "https://www.eia.gov/dnav/pet/PET_PRI_LAND1_K_M.htm",
       "series_row": "Mexico",
       "date": "2026-09-01",
       "price": 89.71,
       "url": "https://www.eia.gov/dnav/pet/PET_PRI_LAND1_K_M.htm",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "US landed import cost by origin; includes delivery to the US, grade mix varies. Not domestic spot or official selling price. Recent data preliminary."
     },
     "gas_ttf": {
@@ -573,7 +573,7 @@
       "price": 1.0599075420731519,
       "url": "https://www.alberta.ca/alberta-natural-gas-reference-price",
       "status": "verified snapshot",
-      "note": "CAD 1.42/GJ × 1.05505585 GJ/MMBtu ÷ 1.4135 CAD/USD (October average Bank of Canada). Netback royalty reference, not AECO spot; gross basis assumed.",
+      "note": "CAD 1.42/GJ \u00d7 1.05505585 GJ/MMBtu \u00f7 1.4135 CAD/USD (October average Bank of Canada). Netback royalty reference, not AECO spot; gross basis assumed.",
       "reference_url": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates-lookup/?dF=2026-09-30&dT=2026-10-30&lP=lookup_daily_exchange_rates_2017.php&rangeType=dates&sR=2017-01-01&se=FXUSDCAD"
     },
     "gasoline_ny": {
@@ -594,7 +594,7 @@
       "date": "2026-12-17",
       "price": 2.256,
       "url": "https://www.eia.gov/petroleum/prices/table.php?period=D&show_by=12_series&table_key=PET_PRI_SPT_S1_D",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "Regional wholesale, not retail; common commodity heating value used."
     },
     "gasoline_gulf": {
@@ -615,7 +615,7 @@
       "date": "2026-12-17",
       "price": 2.456,
       "url": "https://www.eia.gov/petroleum/prices/table.php?period=D&show_by=12_series&table_key=PET_PRI_SPT_S1_D",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "Regional wholesale, not retail; common commodity heating value used."
     },
     "gasoline_la": {
@@ -636,7 +636,7 @@
       "date": "2026-12-17",
       "price": 2.796,
       "url": "https://www.eia.gov/petroleum/prices/table.php?period=D&show_by=12_series&table_key=PET_PRI_SPT_S1_D",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "Regional wholesale, not retail; RBOB is unfinished oxygenate blendstock; gasoline energy proxy used."
     },
     "diesel_ny": {
@@ -657,7 +657,7 @@
       "date": "2026-12-16",
       "price": 3.288,
       "url": "https://www.eia.gov/petroleum/prices/table.php?period=D&show_by=12_series&table_key=PET_PRI_SPT_S1_D",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "Regional wholesale, not retail; common commodity heating value used."
     },
     "diesel_la": {
@@ -678,7 +678,7 @@
       "date": "2026-12-16",
       "price": 3.353,
       "url": "https://www.eia.gov/petroleum/prices/table.php?period=D&show_by=12_series&table_key=PET_PRI_SPT_S1_D",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "Regional wholesale, not retail; common commodity heating value used."
     },
     "diesel_retail": {
@@ -698,7 +698,7 @@
       "date": "2026-12-14",
       "price": 5.015,
       "url": "https://www.eia.gov/dnav/pet/PET_PRI_GND_A_EPD2D_PTE_DPGAL_W.htm",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "Retail average, taxes included."
     },
     "electricity_tx": {
@@ -708,7 +708,7 @@
       "name": "Texas industrial electricity average revenue",
       "source": "U.S. EIA Electric Power Monthly Table 5.6.A",
       "frequency": "monthly",
-      "unit": "¢/kWh",
+      "unit": "\u00a2/kWh",
       "multiplier": 1,
       "max_age_days": 105,
       "adapter": "eia_state_electricity",
@@ -720,7 +720,7 @@
       "date": "2026-09-01",
       "price": 6.99,
       "url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "Industrial retail revenue per kWh, not a specific tariff."
     },
     "electricity_il": {
@@ -730,7 +730,7 @@
       "name": "Illinois industrial electricity average revenue",
       "source": "U.S. EIA Electric Power Monthly Table 5.6.A",
       "frequency": "monthly",
-      "unit": "¢/kWh",
+      "unit": "\u00a2/kWh",
       "multiplier": 1,
       "max_age_days": 105,
       "adapter": "eia_state_electricity",
@@ -742,7 +742,7 @@
       "date": "2026-09-01",
       "price": 12.01,
       "url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "Industrial retail revenue per kWh, not a specific tariff."
     },
     "electricity_ca": {
@@ -752,7 +752,7 @@
       "name": "California industrial electricity average revenue",
       "source": "U.S. EIA Electric Power Monthly Table 5.6.A",
       "frequency": "monthly",
-      "unit": "¢/kWh",
+      "unit": "\u00a2/kWh",
       "multiplier": 1,
       "max_age_days": 105,
       "adapter": "eia_state_electricity",
@@ -764,7 +764,7 @@
       "date": "2026-09-01",
       "price": 24.17,
       "url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "Industrial retail revenue per kWh, not a specific tariff."
     },
     "naphtha_japan": {
@@ -785,7 +785,7 @@
       "price": 97.4,
       "url": "https://shikyo.biz/petroleum_statistics.htm",
       "status": "verified snapshot",
-      "note": "Reported ¥96,686/kL; USD/bbl = 96,686 ÷ 157.82 JPY/USD ÷ 6.28981 bbl/kL ≈ 97.40. Independently corroborated yen price; CIF includes freight and insurance.",
+      "note": "Reported \u00a596,686/kL; USD/bbl = 96,686 \u00f7 157.82 JPY/USD \u00f7 6.28981 bbl/kL \u2248 97.40. Independently corroborated yen price; CIF includes freight and insurance.",
       "reference_url": "https://plabase.com/naphtha"
     },
     "methanol_asia": {
@@ -846,7 +846,7 @@
       "price": 2.8178367408298253,
       "url": "https://www.methanex.com/wp-content/uploads/Mx-Price-Sheet-Nov-2026.pdf#page=1",
       "status": "verified snapshot",
-      "note": "EUR 875/metric tonne, valid Oct–Dec; ECB Dec 17 rate USD 1.0711/EUR; 332.6 US gal/metric tonne. Not realized sales price.",
+      "note": "EUR 875/metric tonne, valid Oct\u2013Dec; ECB Dec 17 rate USD 1.0711/EUR; 332.6 US gal/metric tonne. Not realized sales price.",
       "reference_url": "https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/12/20261217.pdf#page=1"
     },
     "ethanol_ne": {
@@ -928,7 +928,7 @@
       "date": "2026-09-01",
       "price": 203.47,
       "url": "https://www.eia.gov/biofuels/biomass/?month=09&year=2026",
-      "status": "verified snapshot",
+      "status": "fetch failed",
       "note": "Export sales, different downstream market stage from domestic; representative pellet energy properties used."
     },
     "coal_aus": {
